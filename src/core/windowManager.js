@@ -73,23 +73,53 @@ function createWindow(title, content, iconUrl, windowClass = '') {
 
         setActiveWindow(newWindow);
 
-        const onMouseMove = throttle(function (e) {
+        // Cache container dimensions to avoid repeated getBoundingClientRect calls
+        const containerRect = windowContainer.getBoundingClientRect();
+        const windowRect = windowEl.getBoundingClientRect();
+
+        // Use requestAnimationFrame for smooth dragging
+        let animationId = null;
+
+        const onMouseMove = function (e) {
             if (isDragging) {
-                let newLeft = e.clientX - offsetX;
-                let newTop = e.clientY - offsetY;
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
 
-                // Clamp position to stay within the window container
-                const containerRect = windowContainer.getBoundingClientRect();
-                newLeft = Math.max(0, Math.min(newLeft, containerRect.width - windowEl.offsetWidth));
-                newTop = Math.max(0, Math.min(newTop, containerRect.height - windowEl.offsetHeight));
+                animationId = requestAnimationFrame(() => {
+                    let newLeft = e.clientX - offsetX;
+                    let newTop = e.clientY - offsetY;
 
-                windowEl.style.left = `${newLeft}px`;
-                windowEl.style.top = `${newTop}px`;
+                    // Clamp position using cached dimensions
+                    newLeft = Math.max(0, Math.min(newLeft, containerRect.width - windowRect.width));
+                    newTop = Math.max(0, Math.min(newTop, containerRect.height - windowRect.height));
+
+                    // Use transform for smoother animation
+                    windowEl.style.transform = `translate(${newLeft}px, ${newTop}px)`;
+                    windowEl.style.left = '0px';
+                    windowEl.style.top = '0px';
+                });
             }
-        }, 16);
+        };
 
         function onMouseUp() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
             isDragging = false;
+
+            // Final position update
+            if (windowEl.style.transform) {
+                const transform = windowEl.style.transform;
+                const match = transform.match(/translate\(([^,]+),\s*([^)]+)\)/);
+                if (match) {
+                    const [, x, y] = match;
+                    windowEl.style.left = x;
+                    windowEl.style.top = y;
+                }
+                windowEl.style.transform = '';
+            }
+
             windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
@@ -127,6 +157,9 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         minimized: false,
     };
 
+    // Store reference to window object on DOM element for easy access
+    windowEl.windowObj = newWindow;
+
     contentArea.addEventListener('mousedown', () => setActiveWindow(newWindow));
 
     windows.push(newWindow);
@@ -161,32 +194,47 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const startWidth = windowEl.offsetWidth;
         const startHeight = windowEl.offsetHeight;
 
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
+        // Cache container dimensions for resize operations
+        const containerRect = windowContainer.getBoundingClientRect();
 
         setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
+
+        // Use requestAnimationFrame for smooth resizing
+        let resizeAnimationId = null;
+
+        const onMouseMove = (e) => {
             if (isResizing) {
-                const deltaX = e.clientX - startX;
-                const deltaY = e.clientY - startY;
-                const isMobile = window.innerWidth <= 768;
-                const minWidth = isMobile ? 250 : 200;
-                const minHeight = isMobile ? 180 : 150;
-                let newWidth = Math.max(minWidth, startWidth + deltaX);
-                let newHeight = Math.max(minHeight, startHeight + deltaY);
-                const containerRect = windowContainer.getBoundingClientRect();
-                const maxWidth = containerRect.width - currentLeft;
-                const maxHeight = containerRect.height - currentTop;
-                newWidth = Math.min(newWidth, maxWidth);
-                newHeight = Math.min(newHeight, maxHeight);
-                windowEl.style.width = `${newWidth}px`;
-                windowEl.style.height = `${newHeight}px`;
+                if (resizeAnimationId) {
+                    cancelAnimationFrame(resizeAnimationId);
+                }
+
+                resizeAnimationId = requestAnimationFrame(() => {
+                    const deltaX = e.clientX - startX;
+                    const deltaY = e.clientY - startY;
+                    const isMobile = window.innerWidth <= 768;
+                    const minWidth = isMobile ? 250 : 200;
+                    const minHeight = isMobile ? 180 : 150;
+                    let newWidth = Math.max(minWidth, startWidth + deltaX);
+                    let newHeight = Math.max(minHeight, startHeight + deltaY);
+
+                    // Use cached container dimensions
+                    const maxWidth = containerRect.width - currentLeft;
+                    const maxHeight = containerRect.height - currentTop;
+                    newWidth = Math.min(newWidth, maxWidth);
+                    newHeight = Math.min(newHeight, maxHeight);
+
+                    // Batch style updates
+                    windowEl.style.width = `${newWidth}px`;
+                    windowEl.style.height = `${newHeight}px`;
+                });
             }
-        }, 16);
+        };
+
         const onMouseUp = () => {
+            if (resizeAnimationId) {
+                cancelAnimationFrame(resizeAnimationId);
+            }
             isResizing = false;
-            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -205,28 +253,43 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentLeft = parseFloat(windowEl.style.left) || 0;
         const startWidth = windowEl.offsetWidth;
 
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
+        // Cache container dimensions for resize operations
+        const containerRect = windowContainer.getBoundingClientRect();
 
-        setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
+        setActiveWindow(windowEl.windowObj || newWindow);
+
+        // Use requestAnimationFrame for smooth resizing
+        let resizeAnimationId = null;
+
+        const onMouseMove = (e) => {
             if (isResizing) {
-                const deltaX = startX - e.clientX; // Reverse for left side
-                const isMobile = window.innerWidth <= 768;
-                const minWidth = isMobile ? 250 : 200;
-                let newWidth = Math.max(minWidth, startWidth + deltaX);
-                let newLeft = currentLeft + (startWidth - newWidth);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newLeft = Math.max(0, Math.min(newLeft, containerRect.width - newWidth));
-                newWidth = Math.min(newWidth, containerRect.width - newLeft);
-                windowEl.style.width = `${newWidth}px`;
-                windowEl.style.left = `${newLeft}px`;
+                if (resizeAnimationId) {
+                    cancelAnimationFrame(resizeAnimationId);
+                }
+
+                resizeAnimationId = requestAnimationFrame(() => {
+                    const deltaX = startX - e.clientX; // Reverse for left side
+                    const isMobile = window.innerWidth <= 768;
+                    const minWidth = isMobile ? 250 : 200;
+                    let newWidth = Math.max(minWidth, startWidth + deltaX);
+                    let newLeft = currentLeft + (startWidth - newWidth);
+
+                    // Use cached container dimensions
+                    newLeft = Math.max(0, Math.min(newLeft, containerRect.width - newWidth));
+                    newWidth = Math.min(newWidth, containerRect.width - newLeft);
+
+                    // Batch style updates
+                    windowEl.style.width = `${newWidth}px`;
+                    windowEl.style.left = `${newLeft}px`;
+                });
             }
-        }, 16);
+        };
+
         const onMouseUp = () => {
+            if (resizeAnimationId) {
+                cancelAnimationFrame(resizeAnimationId);
+            }
             isResizing = false;
-            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -245,25 +308,40 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentLeft = parseFloat(windowEl.style.left) || 0;
         const startWidth = windowEl.offsetWidth;
 
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
+        // Cache container dimensions for resize operations
+        const containerRect = windowContainer.getBoundingClientRect();
 
-        setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
+        setActiveWindow(windowEl.windowObj || newWindow);
+
+        // Use requestAnimationFrame for smooth resizing
+        let resizeAnimationId = null;
+
+        const onMouseMove = (e) => {
             if (isResizing) {
-                const deltaX = e.clientX - startX;
-                const isMobile = window.innerWidth <= 768;
-                const minWidth = isMobile ? 250 : 200;
-                let newWidth = Math.max(minWidth, startWidth + deltaX);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newWidth = Math.min(newWidth, containerRect.width - currentLeft);
-                windowEl.style.width = `${newWidth}px`;
+                if (resizeAnimationId) {
+                    cancelAnimationFrame(resizeAnimationId);
+                }
+
+                resizeAnimationId = requestAnimationFrame(() => {
+                    const deltaX = e.clientX - startX;
+                    const isMobile = window.innerWidth <= 768;
+                    const minWidth = isMobile ? 250 : 200;
+                    let newWidth = Math.max(minWidth, startWidth + deltaX);
+
+                    // Use cached container dimensions
+                    newWidth = Math.min(newWidth, containerRect.width - currentLeft);
+
+                    // Batch style updates
+                    windowEl.style.width = `${newWidth}px`;
+                });
             }
-        }, 16);
+        };
+
         const onMouseUp = () => {
+            if (resizeAnimationId) {
+                cancelAnimationFrame(resizeAnimationId);
+            }
             isResizing = false;
-            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -282,28 +360,43 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentTop = parseFloat(windowEl.style.top) || 0;
         const startHeight = windowEl.offsetHeight;
 
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
+        // Cache container dimensions for resize operations
+        const containerRect = windowContainer.getBoundingClientRect();
 
         setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
+
+        // Use requestAnimationFrame for smooth resizing
+        let resizeAnimationId = null;
+
+        const onMouseMove = (e) => {
             if (isResizing) {
-                const deltaY = startY - e.clientY; // Reverse for top side
-                const isMobile = window.innerWidth <= 768;
-                const minHeight = isMobile ? 180 : 150;
-                let newHeight = Math.max(minHeight, startHeight + deltaY);
-                let newTop = currentTop + (startHeight - newHeight);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newTop = Math.max(0, Math.min(newTop, containerRect.height - newHeight));
-                newHeight = Math.min(newHeight, containerRect.height - newTop);
-                windowEl.style.height = `${newHeight}px`;
-                windowEl.style.top = `${newTop}px`;
+                if (resizeAnimationId) {
+                    cancelAnimationFrame(resizeAnimationId);
+                }
+
+                resizeAnimationId = requestAnimationFrame(() => {
+                    const deltaY = startY - e.clientY; // Reverse for top side
+                    const isMobile = window.innerWidth <= 768;
+                    const minHeight = isMobile ? 180 : 150;
+                    let newHeight = Math.max(minHeight, startHeight + deltaY);
+                    let newTop = currentTop + (startHeight - newHeight);
+
+                    // Use cached container dimensions
+                    newTop = Math.max(0, Math.min(newTop, containerRect.height - newHeight));
+                    newHeight = Math.min(newHeight, containerRect.height - newTop);
+
+                    // Batch style updates
+                    windowEl.style.height = `${newHeight}px`;
+                    windowEl.style.top = `${newTop}px`;
+                });
             }
-        }, 16);
+        };
+
         const onMouseUp = () => {
+            if (resizeAnimationId) {
+                cancelAnimationFrame(resizeAnimationId);
+            }
             isResizing = false;
-            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -322,25 +415,40 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentTop = parseFloat(windowEl.style.top) || 0;
         const startHeight = windowEl.offsetHeight;
 
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
+        // Cache container dimensions for resize operations
+        const containerRect = windowContainer.getBoundingClientRect();
 
         setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
+
+        // Use requestAnimationFrame for smooth resizing
+        let resizeAnimationId = null;
+
+        const onMouseMove = (e) => {
             if (isResizing) {
-                const deltaY = e.clientY - startY;
-                const isMobile = window.innerWidth <= 768;
-                const minHeight = isMobile ? 180 : 150;
-                let newHeight = Math.max(minHeight, startHeight + deltaY);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newHeight = Math.min(newHeight, containerRect.height - currentTop);
-                windowEl.style.height = `${newHeight}px`;
+                if (resizeAnimationId) {
+                    cancelAnimationFrame(resizeAnimationId);
+                }
+
+                resizeAnimationId = requestAnimationFrame(() => {
+                    const deltaY = e.clientY - startY;
+                    const isMobile = window.innerWidth <= 768;
+                    const minHeight = isMobile ? 180 : 150;
+                    let newHeight = Math.max(minHeight, startHeight + deltaY);
+
+                    // Use cached container dimensions
+                    newHeight = Math.min(newHeight, containerRect.height - currentTop);
+
+                    // Batch style updates
+                    windowEl.style.height = `${newHeight}px`;
+                });
             }
-        }, 16);
+        };
+
         const onMouseUp = () => {
+            if (resizeAnimationId) {
+                cancelAnimationFrame(resizeAnimationId);
+            }
             isResizing = false;
-            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
