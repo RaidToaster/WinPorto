@@ -160,7 +160,14 @@ function createWindow(title, content, iconUrl, windowClass = '') {
     // Store reference to window object on DOM element for easy access
     windowEl.windowObj = newWindow;
 
-    contentArea.addEventListener('mousedown', () => setActiveWindow(newWindow));
+    contentArea.addEventListener('mousedown', (e) => {
+        if (activeWindow === newWindow) {
+            e.preventDefault();
+            e.stopPropagation();
+            return; // Don't propagate to iframe if already active
+        }
+        setActiveWindow(newWindow);
+    });
 
     windows.push(newWindow);
     setActiveWindow(newWindow);
@@ -308,40 +315,25 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentLeft = parseFloat(windowEl.style.left) || 0;
         const startWidth = windowEl.offsetWidth;
 
-        // Cache container dimensions for resize operations
-        const containerRect = windowContainer.getBoundingClientRect();
+        const shield = document.createElement('div');
+        shield.className = 'shield';
+        windowEl.appendChild(shield);
 
         setActiveWindow(windowEl.windowObj || newWindow);
-
-        // Use requestAnimationFrame for smooth resizing
-        let resizeAnimationId = null;
-
-        const onMouseMove = (e) => {
+        const onMouseMove = throttle((e) => {
             if (isResizing) {
-                if (resizeAnimationId) {
-                    cancelAnimationFrame(resizeAnimationId);
-                }
-
-                resizeAnimationId = requestAnimationFrame(() => {
-                    const deltaX = e.clientX - startX;
-                    const isMobile = window.innerWidth <= 768;
-                    const minWidth = isMobile ? 250 : 200;
-                    let newWidth = Math.max(minWidth, startWidth + deltaX);
-
-                    // Use cached container dimensions
-                    newWidth = Math.min(newWidth, containerRect.width - currentLeft);
-
-                    // Batch style updates
-                    windowEl.style.width = `${newWidth}px`;
-                });
+                const deltaX = e.clientX - startX;
+                const isMobile = window.innerWidth <= 768;
+                const minWidth = isMobile ? 250 : 200;
+                let newWidth = Math.max(minWidth, startWidth + deltaX);
+                const containerRect = windowContainer.getBoundingClientRect();
+                newWidth = Math.min(newWidth, containerRect.width - currentLeft);
+                windowEl.style.width = `${newWidth}px`;
             }
-        };
-
+        }, 16);
         const onMouseUp = () => {
-            if (resizeAnimationId) {
-                cancelAnimationFrame(resizeAnimationId);
-            }
             isResizing = false;
+            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -360,43 +352,28 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentTop = parseFloat(windowEl.style.top) || 0;
         const startHeight = windowEl.offsetHeight;
 
-        // Cache container dimensions for resize operations
-        const containerRect = windowContainer.getBoundingClientRect();
+        const shield = document.createElement('div');
+        shield.className = 'shield';
+        windowEl.appendChild(shield);
 
         setActiveWindow(newWindow);
-
-        // Use requestAnimationFrame for smooth resizing
-        let resizeAnimationId = null;
-
-        const onMouseMove = (e) => {
+        const onMouseMove = throttle((e) => {
             if (isResizing) {
-                if (resizeAnimationId) {
-                    cancelAnimationFrame(resizeAnimationId);
-                }
-
-                resizeAnimationId = requestAnimationFrame(() => {
-                    const deltaY = startY - e.clientY; // Reverse for top side
-                    const isMobile = window.innerWidth <= 768;
-                    const minHeight = isMobile ? 180 : 150;
-                    let newHeight = Math.max(minHeight, startHeight + deltaY);
-                    let newTop = currentTop + (startHeight - newHeight);
-
-                    // Use cached container dimensions
-                    newTop = Math.max(0, Math.min(newTop, containerRect.height - newHeight));
-                    newHeight = Math.min(newHeight, containerRect.height - newTop);
-
-                    // Batch style updates
-                    windowEl.style.height = `${newHeight}px`;
-                    windowEl.style.top = `${newTop}px`;
-                });
+                const deltaY = startY - e.clientY; // Reverse for top side
+                const isMobile = window.innerWidth <= 768;
+                const minHeight = isMobile ? 180 : 150;
+                let newHeight = Math.max(minHeight, startHeight + deltaY);
+                let newTop = currentTop + (startHeight - newHeight);
+                const containerRect = windowContainer.getBoundingClientRect();
+                newTop = Math.max(0, Math.min(newTop, containerRect.height - newHeight));
+                newHeight = Math.min(newHeight, containerRect.height - newTop);
+                windowEl.style.height = `${newHeight}px`;
+                windowEl.style.top = `${newTop}px`;
             }
-        };
-
+        }, 16);
         const onMouseUp = () => {
-            if (resizeAnimationId) {
-                cancelAnimationFrame(resizeAnimationId);
-            }
             isResizing = false;
+            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -415,40 +392,25 @@ function createWindow(title, content, iconUrl, windowClass = '') {
         const currentTop = parseFloat(windowEl.style.top) || 0;
         const startHeight = windowEl.offsetHeight;
 
-        // Cache container dimensions for resize operations
-        const containerRect = windowContainer.getBoundingClientRect();
+        const shield = document.createElement('div');
+        shield.className = 'shield';
+        windowEl.appendChild(shield);
 
         setActiveWindow(newWindow);
-
-        // Use requestAnimationFrame for smooth resizing
-        let resizeAnimationId = null;
-
-        const onMouseMove = (e) => {
+        const onMouseMove = throttle((e) => {
             if (isResizing) {
-                if (resizeAnimationId) {
-                    cancelAnimationFrame(resizeAnimationId);
-                }
-
-                resizeAnimationId = requestAnimationFrame(() => {
-                    const deltaY = e.clientY - startY;
-                    const isMobile = window.innerWidth <= 768;
-                    const minHeight = isMobile ? 180 : 150;
-                    let newHeight = Math.max(minHeight, startHeight + deltaY);
-
-                    // Use cached container dimensions
-                    newHeight = Math.min(newHeight, containerRect.height - currentTop);
-
-                    // Batch style updates
-                    windowEl.style.height = `${newHeight}px`;
-                });
+                const deltaY = e.clientY - startY;
+                const isMobile = window.innerWidth <= 768;
+                const minHeight = isMobile ? 180 : 150;
+                let newHeight = Math.max(minHeight, startHeight + deltaY);
+                const containerRect = windowContainer.getBoundingClientRect();
+                newHeight = Math.min(newHeight, containerRect.height - currentTop);
+                windowEl.style.height = `${newHeight}px`;
             }
-        };
-
+        }, 16);
         const onMouseUp = () => {
-            if (resizeAnimationId) {
-                cancelAnimationFrame(resizeAnimationId);
-            }
             isResizing = false;
+            windowEl.removeChild(shield);
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
         };
@@ -484,11 +446,11 @@ function setActiveWindow(win) {
     if (activeWindow) {
         activeWindow.el.classList.add('active');
         activeWindow.el.style.zIndex = ++zIndexCounter;
-        // Bring to front
-        windowContainer.appendChild(activeWindow.el);
+        // windowContainer.appendChild(activeWindow.el);
     }
     renderTaskbar();
 }
+
 
 function minimizeWindow(win) {
     win.minimized = true;
