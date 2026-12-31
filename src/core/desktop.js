@@ -1,178 +1,121 @@
-import { loadApp } from './appRegistry.js';
-import { setActiveWindow } from './windowManager.js';
-import { isMenuOpen, toggleStartMenu } from './startMenu.js';
+import { apps, loadApp } from './appRegistry.js';
+import { setActiveWindow, toggleDesktop, windows } from './windowManager.js';
 
-const desktopIcons = document.getElementById('desktop-icons');
-const icons = [
-    { name: 'About Me', app: 'About Me', img: '../../Windows XP Icons/User Accounts.png', x: -50, y: 30 },
-    { name: 'Projects', app: 'Projects', img: '../../Windows XP Icons/Briefcase.png', x: -50, y: 120 },
-    { name: 'Contact', app: 'Contact', img: '../../Windows XP Icons/Email.png', x: -50, y: 210 },
-    { name: 'Explorer', app: 'Explorer', img: '../../Windows XP Icons/Explorer.png', x: -50, y: 300 },
-    { name: 'Paint', app: 'Paint', img: '../../Windows XP Icons/Paint.png', x: 29, y: 120 },
-    { name: 'CV', app: 'CV', img: '../../Windows XP Icons/Generic Text Document.png', x: 29, y: 30 }
+const desktop = document.getElementById('desktop-icons');
+const shortcuts = [
+    ['Explorer', 'My Computer'],
+    ['About Me', 'About Me'],
+    ['Projects', 'My Projects'],
+    ['Contact', 'Contact Me'],
+    ['CV', 'My CV.pdf'],
+    ['Paint', 'Paint']
 ];
 
-function isPositionOccupied(x, y, currentIconIndex) {
-    return icons.some((icon, index) => {
-        if (index === currentIconIndex) {
-            return false;
-        }
-        return icon.x === x && icon.y === y;
+function select(el) {
+    desktop.querySelector('.selected')?.classList.remove('selected');
+    el?.classList.add('selected');
+}
+
+function enableDrag(button) {
+    button.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || event.pointerType === 'touch') return;
+        const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = button;
+        button.setPointerCapture(event.pointerId);
+        button.onpointermove = move => {
+            const dx = move.clientX - event.clientX;
+            const dy = move.clientY - event.clientY;
+            if (Math.hypot(dx, dy) < 5) return;
+            button.classList.add('dragging');
+            button.style.left = `${Math.max(0, Math.min(x + dx, desktop.clientWidth - w))}px`;
+            button.style.top = `${Math.max(0, Math.min(y + dy, desktop.clientHeight - h))}px`;
+        };
+        button.onlostpointercapture = () => {
+            button.onpointermove = null;
+            button.classList.remove('dragging');
+        };
     });
 }
 
-function findNextAvailablePosition(x, y) {
-    let newX = x;
-    let newY = y;
-    const gridStepX = 80;
-    const gridStepY = 90;
-    const desktopRect = desktopIcons.getBoundingClientRect();
-
-    while (isPositionOccupied(newX, newY, -1)) {
-        newX += gridStepX;
-        if (newX + 70 > desktopRect.width) {
-            newX = 30;
-            newY += gridStepY;
-        }
-        if (newY + 90 > desktopRect.height) {
-            return { x, y };
-        }
+function arrangeIcons() {
+    for (const button of desktop.children) {
+        button.style.removeProperty('left');
+        button.style.removeProperty('top');
     }
-    return { x: newX, y: newY };
 }
 
-function renderDesktop() {
-    desktopIcons.innerHTML = '';
+function enableDesktopMenu() {
+    const menu = document.createElement('div');
+    if (!menu.showPopover) return;
+    menu.id = 'desktop-menu';
+    menu.popover = 'auto';
+    menu.innerHTML = `
+        <button data-open>Open</button>
+        <button data-arrange>Line Up Icons</button>
+        <button data-toggle>Show Desktop</button>
+        <hr>
+        <button data-reset>Restore Portfolio Windows</button>
+        <button data-cv>Download CV</button>`;
+    document.body.append(menu);
+    let shortcut;
 
-    icons.forEach(iconData => {
-        const iconEl = document.createElement('div');
-        iconEl.className = 'desktop-icon';
-
-        // Ensure initial positions are not overlapping
-        const availablePosition = findNextAvailablePosition(iconData.x, iconData.y);
-        iconData.x = availablePosition.x;
-        iconData.y = availablePosition.y;
-
-        iconEl.style.left = `${iconData.x}px`;
-        iconEl.style.top = `${iconData.y}px`;
-        const iconIndex = icons.indexOf(iconData);
-        iconEl.dataset.index = iconIndex;
-
-        const iconImg = document.createElement('img');
-        iconImg.src = iconData.img;
-        iconImg.alt = iconData.name;
-
-        const iconLabel = document.createElement('span');
-        iconLabel.textContent = iconData.name;
-
-        iconEl.appendChild(iconImg);
-
-        const overlay = document.createElement('div');
-        overlay.className = 'overlay';
-        iconEl.appendChild(overlay);
-
-        iconEl.appendChild(iconLabel);
-
-        iconEl.addEventListener('dblclick', () => {
-            loadApp(iconData.app);
-        });
-
-        iconEl.addEventListener('click', (e) => {
-            if (e.detail === 2) return; // Ignore if it's a double-click
-            document.querySelectorAll('.desktop-icon').forEach(icon => icon.classList.remove('selected'));
-            iconEl.classList.add('selected');
-        });
-
-        // Drag functionality
-        let isDragging = false;
-        let dragOffsetX = 0;
-        let dragOffsetY = 0;
-
-        const startDrag = (e) => {
-            if (e.target.tagName === 'IMG' || e.target.tagName === 'SPAN') return; // Don't drag if clicking on img or label
-            isDragging = true;
-            const rect = iconEl.getBoundingClientRect();
-            dragOffsetX = e.clientX - rect.left;
-            dragOffsetY = e.clientY - rect.top;
-            iconEl.style.zIndex = '1000';
-            iconEl.classList.add('dragging');
-            e.preventDefault();
-        };
-
-        const drag = (e) => {
-            if (!isDragging) return;
-            let newX = e.clientX - dragOffsetX;
-            let newY = e.clientY - dragOffsetY;
-            // Clamp to desktop bounds
-            const desktopRect = desktopIcons.getBoundingClientRect();
-            newX = Math.max(0, Math.min(newX, desktopRect.width - 70)); // 70 is icon width
-            newY = Math.max(0, Math.min(newY, desktopRect.height - 90)); // 90 for icon height + margin
-            iconEl.style.left = `${newX}px`;
-            iconEl.style.top = `${newY}px`;
-        };
-
-        const endDrag = (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            iconEl.style.zIndex = '';
-            iconEl.classList.remove('dragging');
-
-            const newX = parseFloat(iconEl.style.left);
-            const newY = parseFloat(iconEl.style.top);
-
-            let gridX = Math.round((newX - 30) / 80) * 80 + 30;
-            let gridY = Math.round((newY - 30) / 90) * 90 + 30;
-
-            const maxX = window.innerWidth - 110; // Approximate
-            const maxY = window.innerHeight - 150;
-            gridX = Math.max(30, Math.min(gridX, maxX));
-            gridY = Math.max(30, Math.min(gridY, maxY));
-
-            if (isPositionOccupied(gridX, gridY, iconIndex)) {
-                const nextPos = findNextAvailablePosition(gridX, gridY);
-                gridX = nextPos.x;
-                gridY = nextPos.y;
-            }
-
-            iconData.x = gridX;
-            iconData.y = gridY;
-
-            iconEl.style.left = `${iconData.x}px`;
-            iconEl.style.top = `${iconData.y}px`;
-        };
-
-        iconEl.addEventListener('mousedown', startDrag);
-        document.addEventListener('mousemove', drag);
-        document.addEventListener('mouseup', endDrag);
-
-        desktopIcons.appendChild(iconEl);
+    desktop.addEventListener('contextmenu', event => {
+        event.preventDefault();
+        shortcut = event.target.closest('.desktop-icon');
+        select(shortcut);
+        const open = menu.querySelector('[data-open]');
+        open.hidden = !shortcut;
+        const toggle = menu.querySelector('[data-toggle]');
+        toggle.hidden = !windows.length;
+        toggle.textContent = windows.some(win => !win.minimized) ? 'Show Desktop' : 'Restore Windows';
+        menu.showPopover();
+        menu.style.left = Math.min(event.clientX, innerWidth - menu.offsetWidth) + 'px';
+        menu.style.top = Math.min(event.clientY, desktop.clientHeight - menu.offsetHeight) + 'px';
+        menu.querySelector('button:not([hidden])').focus();
+    });
+    menu.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        menu.hidePopover();
+        if (button.hasAttribute('data-open')) loadApp(shortcut.dataset.app);
+        if (button.hasAttribute('data-arrange')) arrangeIcons();
+        if (button.hasAttribute('data-toggle')) toggleDesktop();
+        if (button.hasAttribute('data-reset')) loadApp('Portfolio');
+        if (button.hasAttribute('data-cv')) loadApp('CV');
+    });
+    menu.addEventListener('keydown', event => {
+        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        const items = [...menu.querySelectorAll('button:not([hidden])')];
+        const next = items.indexOf(document.activeElement) + (event.key === 'ArrowUp' ? -1 : 1);
+        items[(next + items.length) % items.length].focus();
+        event.preventDefault();
     });
 }
 
-desktopIcons.addEventListener('click', (e) => {
-    if (e.target === desktopIcons) {
-        // Deactivate any active window
-        setActiveWindow(null);
-
-        // Deselect any highlighted icon
-        document.querySelectorAll('.desktop-icon.selected').forEach(icon => {
-            icon.classList.remove('selected');
+export function renderDesktop() {
+    shortcuts.forEach(([app, label], index) => {
+        const button = document.createElement('button');
+        button.className = 'desktop-icon';
+        button.dataset.app = app;
+        button.style.setProperty('--index', index);
+        button.innerHTML = `<img src="${apps.get(app).icon}" alt="" draggable="false"><span>${label}</span>`;
+        button.addEventListener('click', event => {
+            select(button);
+            if (event.detail === 0 || event.pointerType === 'touch') loadApp(app);
         });
+        button.addEventListener('dblclick', event => {
+            if (event.sourceCapabilities?.firesTouchEvents) return;
+            loadApp(app);
+        });
+        enableDrag(button);
+        desktop.append(button);
+    });
 
-        // Close start menu if it's open
-        if (isMenuOpen) {
-            toggleStartMenu();
+    desktop.addEventListener('pointerdown', event => {
+        if (event.target === desktop) {
+            select(null);
+            setActiveWindow(null);
         }
-    }
-});
-
-// Global cleanup for drag listeners if needed, but since per icon, it's fine
-document.addEventListener('mousemove', (e) => {
-    // Global mousemove handler can be here if needed, but per-icon is okay
-});
-
-document.addEventListener('mouseup', (e) => {
-    // Global mouseup if needed
-});
-
-export { renderDesktop };
+    });
+    window.addEventListener('resize', arrangeIcons);
+    enableDesktopMenu();
+}

@@ -1,0 +1,167 @@
+#start-menu {
+    position: fixed;
+    z-index: 15;
+    bottom: var(--taskbar-height, 34px);
+    left: 0;
+    width: 400px;
+    max-width: 100vw;
+    color: #111;
+    font: 11px Tahoma, sans-serif;
+    text-align: left;
+    border: 2px solid #1857cb;
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+    background: #fff;
+    box-shadow: 3px 0 8px #0006;
+    user-select: none;
+}
+#start-menu *, #xp-session-overlay * { box-sizing: border-box; }
+#start-menu .xp-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 65px;
+    padding: 7px 10px;
+    border-radius: 5px 5px 0 0;
+    border-top: 2px solid #4da0ff;
+    border-bottom: 2px solid #f3b247;
+    background: linear-gradient(#2578dc 0%, #1765ce 14%, #2378df 91%, #4593e8);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 1px 2px 2px #163f80;
+}
+#start-menu .xp-menu-header > img {
+    width: 48px;
+    height: 48px;
+    padding: 3px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #eff6ff, #8cb4e6);
+    box-shadow: 1px 2px 3px #0b3f88;
+}
+#start-menu .xp-menu-columns { display: grid; grid-template-columns: 53% 47%; min-height: 335px; }
+#start-menu .xp-menu-programs { display: flex; flex-direction: column; padding: 6px 5px 0; min-width: 0; background: #fff; }
+#start-menu .xp-menu-places { padding: 6px 5px; min-width: 0; background: #d3e5fa; border-left: 1px solid #a4c4e9; }
+#start-menu .xp-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 34px;
+    margin: 0;
+    padding: 4px 5px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: default;
+    text-decoration: none;
+}
+#start-menu .xp-menu-item > img { width: 30px; height: 30px; flex: 0 0 30px; object-fit: contain; }
+#start-menu .xp-menu-item:hover, #start-menu .xp-menu-item:focus-visible,
+#start-menu .xp-menu-all[aria-expanded="true"] { background: #316ac5; color: #fff; outline: none; }
+#start-menu .xp-menu-item:focus-visible { box-shadow: inset 0 0 0 1px #174899; }
+#start-menu .xp-menu-label { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+#start-menu .xp-menu-label small { color: #777; font: 10px Tahoma, sans-serif; margin-top: 1px; }
+#start-menu .xp-menu-item:hover small, #start-menu .xp-menu-item:focus-visible small { color: #fff; }
+#start-menu .xp-menu-featured { min-height: 47px; }
+#start-menu .xp-menu-featured .xp-menu-label > span, #start-menu .xp-menu-bold { font-weight: bold; }
+#start-menu .xp-menu-featured > img { width: 32px; height: 32px; flex-basis: 32px; }
+#start-menu .xp-menu-separator { height: 1px; flex: 0 0 1px; margin: 5px 7px; background: linear-gradient(90deg, transparent, #b7b7b7, transparent); }
+#start-menu .xp-menu-places .xp-menu-item { min-height: 34px; padding: 4px 3px; gap: 7px; color: #0a246a; }
+#start-menu .xp-menu-places .xp-menu-item:hover, #start-menu .xp-menu-places .xp-menu-item:focus-visible { color: #fff; }
+#start-menu .xp-menu-places .xp-menu-item > img { width: 25px; height: 25px; flex-basis: 25px; }
+#start-menu .xp-menu-places .xp-menu-separator { background: linear-gradient(90deg, transparent, #87a9d4, transparent); margin: 5px 3px; }
+#start-menu .xp-menu-programs > .xp-menu-separator:nth-last-child(2) { margin-top: auto; }
+#start-menu .xp-menu-all-group { position: relative; }
+#start-menu .xp-menu-all { min-height: 35px; padding-left: 22px; font-weight: bold; }
+#start-menu .xp-menu-all > img { display: none; }
+#start-menu .xp-menu-arrow { width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 7px solid #28852e; margin-left: auto; margin-right: 17px; filter: drop-shadow(1px 1px 0 #a5cba2); }
+#start-menu .xp-menu-all:hover .xp-menu-arrow, #start-menu .xp-menu-all:focus-visible .xp-menu-arrow, #start-menu .xp-menu-all[aria-expanded="true"] .xp-menu-arrow { border-left-color: #fff; filter: none; }
+#start-menu .xp-menu-flyout { position: absolute; z-index: 2; left: calc(100% - 2px); bottom: 0; width: 192px; max-height: calc(100dvh - var(--taskbar-height, 34px) - 105px); overflow-y: auto; padding: 3px 3px 3px 6px; border: 1px solid #2664bd; border-left: 4px solid #316ac5; background: #fff; box-shadow: 3px 3px 5px #0005; }
+#start-menu .xp-menu-flyout .xp-menu-item { min-height: 30px; }
+#start-menu .xp-menu-flyout .xp-menu-item > img { width: 24px; height: 24px; flex-basis: 24px; }
+#start-menu .xp-menu-footer { display: flex; align-items: center; justify-content: flex-end; gap: 3px; height: 43px; padding: 4px 7px; color: #fff; border-top: 1px solid #367cdb; background: linear-gradient(#3b8aed, #2670d6); }
+#start-menu .xp-menu-footer .xp-menu-item { width: auto; min-height: 32px; padding: 2px 5px; gap: 5px; white-space: nowrap; }
+#start-menu .xp-menu-footer .xp-menu-item > img { width: 28px; height: 28px; flex-basis: 28px; }
+#start-menu .xp-menu-footer .xp-menu-item:hover, #start-menu .xp-menu-footer .xp-menu-item:focus-visible { background: #1554b1; }
+
+#xp-session-overlay { position: fixed; z-index: 1000; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0006; font: 12px Tahoma, sans-serif; color: #111; }
+#xp-session-overlay button { font: inherit; cursor: pointer; }
+#xp-session-overlay button:focus-visible { outline: 2px solid #ffde69; outline-offset: 3px; }
+#xp-session-overlay .xp-dialog-button { min-width: 76px; padding: 4px 14px; border: 1px solid #003c74; border-radius: 3px; color: #111; background: linear-gradient(#fff, #f0f0ea 80%, #d6d0c5); box-shadow: inset 0 0 0 1px #fff; }
+#xp-session-overlay .xp-dialog-button:hover { box-shadow: inset 0 0 0 2px #e7b34a; }
+#xp-session-overlay .xp-dialog-button:active { background: #dedbd2; }
+#xp-session-overlay .xp-power-dialog { width: 340px; max-width: 100%; overflow: hidden; border: 1px solid #1034a6; box-shadow: 0 6px 24px #0007; color: #fff; background: linear-gradient(90deg, #5d7fdb, #799beb); }
+#xp-session-overlay .xp-power-title { padding: 15px 18px; background: linear-gradient(90deg, #173ba2, #17358e); border-bottom: 1px solid #a5b9f4; font-size: 18px; font-weight: bold; }
+#xp-session-overlay .xp-power-actions { display: flex; justify-content: center; gap: 25px; padding: 27px 15px 18px; }
+#xp-session-overlay .xp-power-actions button { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 66px; padding: 3px; border: 0; background: none; color: #fff; }
+#xp-session-overlay .xp-power-actions img { width: 38px; height: 38px; padding: 2px; border: 1px solid #ffffff90; border-radius: 5px; background: #ffffff15; }
+#xp-session-overlay .xp-power-actions button:hover img { background: #ffffff45; box-shadow: 0 0 5px #fff9; }
+#xp-session-overlay .xp-session-note { padding: 0 12px 14px; margin: 0; text-align: center; color: #f1f5ff; font-size: 10px; }
+#xp-session-overlay .xp-power-bottom { display: flex; justify-content: flex-end; padding: 10px; background: #143891; border-top: 1px solid #a5b9f4; }
+#xp-session-overlay.xp-session-logoff {
+    padding: 0;
+    display: grid;
+    grid-template: 14% 1fr 15% / 100%;
+    align-items: stretch;
+    background: radial-gradient(ellipse at 4% 12%, #9abafa, transparent 45%), #5b7edb;
+    color: #fff;
+}
+#xp-session-overlay .xp-welcome-top { align-self: stretch; background: #08216b; border-bottom: 2px solid #b4c5f1; }
+#xp-session-overlay .xp-welcome-main { display: flex; align-items: center; justify-content: center; gap: 45px; padding: 25px; }
+#xp-session-overlay .xp-welcome-brand { padding: 28px 45px 28px 0; text-align: right; border-right: 1px solid #c6d7ff80; }
+#xp-session-overlay .xp-welcome-brand > strong { font: bold 46px/1.1 'Trebuchet MS', Tahoma, sans-serif; letter-spacing: -2px; text-shadow: 2px 2px #3057b2; }
+#xp-session-overlay .xp-welcome-brand img { display: block; margin: 0 9px 2px auto; width: 64px; }
+#xp-session-overlay .xp-welcome-brand sup { font-size: 26px; color: #ff883a; }
+#xp-session-overlay .xp-welcome-brand p { margin: 14px 0 0; }
+#xp-session-overlay .xp-user-tile { display: flex; align-items: center; gap: 15px; padding: 12px 24px 12px 10px; border: 1px solid transparent; border-radius: 5px; background: none; color: #fff; text-align: left; }
+#xp-session-overlay .xp-user-tile:hover { border-color: #b7d1ff; background: linear-gradient(90deg, #1740a0, transparent); }
+#xp-session-overlay .xp-user-tile > img { width: 64px; height: 64px; padding: 4px; border: 2px solid #ffe7a5; border-radius: 6px; background: #d4e6fd; }
+#xp-session-overlay .xp-user-tile > span { display: flex; flex-direction: column; gap: 9px; }
+#xp-session-overlay .xp-user-tile strong { font-size: 21px; font-weight: normal; }
+#xp-session-overlay .xp-user-tile small { color: #e5edff; font-size: 11px; }
+#xp-session-overlay .xp-welcome-bottom { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 35px; border-top: 2px solid #f3b447; background: #08216b; }
+#xp-session-overlay.xp-session-off, #xp-session-overlay.xp-session-standby, #xp-session-overlay.xp-session-restart { background: #050505; color: #e59c36; }
+#xp-session-overlay .xp-off-content { display: flex; flex-direction: column; align-items: center; gap: 15px; max-width: 540px; text-align: center; }
+#xp-session-overlay .xp-off-content > img { width: 48px; height: 48px; }
+#xp-session-overlay .xp-off-content h2 { margin: 5px 0; font-size: 20px; font-weight: normal; }
+#xp-session-overlay .xp-off-content p { margin: 0 0 12px; color: #ccc; }
+#xp-session-overlay .xp-off-content small { margin-top: 12px; color: #aaa; }
+#xp-session-overlay .xp-utility-dialog { width: 420px; max-width: 100%; overflow: hidden; border: 3px solid #0754e4; border-top: 0; border-radius: 7px 7px 0 0; background: #ece9d8; box-shadow: 3px 5px 16px #0006; }
+#xp-session-overlay .xp-utility-title { padding: 7px 8px; color: #fff; background: linear-gradient(#3d96ff, #0052d6 20%, #0965ed 80%, #0044c4); font-size: 13px; font-weight: bold; text-shadow: 1px 1px #123b83; }
+#xp-session-overlay .xp-utility-content { padding: 12px 17px 2px; line-height: 1.5; }
+#xp-session-overlay .xp-utility-content > p:first-child { margin-top: 0; }
+#xp-session-overlay .xp-utility-content label { display: inline-block; margin-right: 12px; }
+#xp-session-overlay .xp-utility-content input { width: calc(100% - 52px); min-height: 24px; padding: 3px 5px; border: 1px solid #7f9db9; background: #fff; color: #111; font: inherit; }
+#xp-session-overlay .xp-run-error { color: #a52013; font-size: 11px; }
+#xp-session-overlay .xp-run-error:empty { display: none; }
+#xp-session-overlay .xp-run-hint { color: #555; font-size: 10px; }
+#xp-session-overlay .xp-utility-bottom { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 17px; }
+#xp-session-overlay .xp-help-content > img { float: left; width: 32px; height: 32px; margin: 0 10px 6px 0; }
+#xp-session-overlay .xp-help-content h2 { font-size: 14px; margin: 4px 0 17px; color: #003e9d; }
+@media (max-width: 430px) {
+    #start-menu { width: 100vw; }
+    #start-menu .xp-menu-columns { grid-template-columns: 53% 47%; }
+    #start-menu .xp-menu-item { gap: 5px; padding-left: 3px; padding-right: 3px; }
+    #start-menu .xp-menu-places .xp-menu-item { gap: 4px; }
+    #start-menu .xp-menu-flyout { width: min(192px, 48vw); left: calc(100% - 1px); }
+    #start-menu .xp-menu-flyout .xp-menu-item { font-size: 10px; gap: 4px; }
+    #xp-session-overlay .xp-welcome-main { flex-direction: column; gap: 18px; }
+    #xp-session-overlay .xp-welcome-brand { padding: 0 0 20px; text-align: center; border: 0; border-bottom: 1px solid #c6d7ff80; }
+    #xp-session-overlay .xp-welcome-brand > strong { font-size: 34px; }
+    #xp-session-overlay .xp-welcome-brand img { margin-inline: auto; }
+    #xp-session-overlay .xp-welcome-bottom { padding: 10px 16px; font-size: 10px; }
+}
+@media (max-height: 520px) {
+    #start-menu { max-height: calc(100dvh - var(--taskbar-height, 34px)); }
+    #start-menu .xp-menu-header { height: 51px; }
+    #start-menu .xp-menu-header > img { width: 38px; height: 38px; }
+    #start-menu .xp-menu-columns { min-height: 0; max-height: calc(100dvh - var(--taskbar-height, 34px) - 96px); overflow-y: auto; }
+    #start-menu .xp-menu-item, #start-menu .xp-menu-places .xp-menu-item { min-height: 29px; }
+    #start-menu .xp-menu-featured { min-height: 38px; }
+    #xp-session-overlay { overflow-y: auto; }
+}

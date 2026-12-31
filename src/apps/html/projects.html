@@ -4,45 +4,122 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kevin Pramudya Mahardika - Projects & Portfolio</title>
-    <meta name="description" content="Explore projects by Kevin Pramudya Mahardika - Fullstack Developer. View web applications, AI projects, and software development work.">
-    <meta name="keywords" content="Kevin Pramudya Mahardika, Projects, Portfolio, Fullstack Developer, Web Development, Software Projects, Programming">
+    <meta name="description" content="Explore Kevin Pramudya Mahardika’s open-source work on Mage AI, his bill-splitting app ChecKKPlease and his citation verification project KajiAI.">
     <meta name="author" content="Kevin Pramudya Mahardika">
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="Kevin Pramudya Mahardika - Projects & Portfolio">
-    <meta property="og:description" content="Explore projects by Kevin Pramudya Mahardika - Fullstack Developer. View web applications, AI projects, and software development work.">
+    <meta property="og:description" content="Open-source work and software projects by Kevin Pramudya Mahardika, including Mage AI, ChecKKPlease and KajiAI.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kevin-pm-portfolio.vercel.app/projects">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Kevin Pramudya Mahardika - Projects & Portfolio">
-    <meta name="twitter:description" content="Explore projects by Kevin Pramudya Mahardika - Fullstack Developer.">
+    <meta name="twitter:description" content="Open-source work and software projects by Kevin Pramudya Mahardika, including Mage AI, ChecKKPlease and KajiAI.">
     <link rel="canonical" href="https://kevin-pm-portfolio.vercel.app/projects">
     <link rel="stylesheet" href="../css/projects.css">
 </head>
+
 <body>
-    <header class="projects-header">
-        <h1>Kevin Pramudya Mahardika - Projects & Portfolio</h1>
-        <p class="projects-subtitle">Fullstack Developer showcasing web applications, AI projects, and software development work</p>
-    </header>
-    <main class="projects-grid" id="projects-grid">
-        <!-- Project cards will be injected here by JavaScript -->
-    </main>
-    <div id="modal" class="modal">
-        <div class="modal-content">
-            <span class="close-button">&times;</span>
-            <div class="modal-gallery">
-                <img id="modal-main-img" src="" alt="Project Screenshot">
-                <div id="modal-thumbnails" class="modal-thumbnails">
-                    <!-- Thumbnails will be injected here -->
-                </div>
+    <nav class="menubar" aria-label="Explorer menus">
+        <details>
+            <summary><u>F</u>ile</summary>
+            <div><button data-cmd="home">My Projects</button><button data-cmd="preview">Open screenshots</button>
+                <a href="../../../images/CV/CV.pdf" download="Kevin_Pramudya_Mahardika_CV.pdf">Download CV</a>
             </div>
-            <h2 id="modal-title"></h2>
-            <p id="modal-description"></p>
-            <div class="modal-links">
-                <a id="modal-live-demo" href="#" target="_blank" class="btn">Live Demo</a>
-                <a id="modal-source-code" href="#" target="_blank" class="btn">Source Code</a>
+        </details>
+        <details>
+            <summary><u>E</u>dit</summary>
+            <div><button data-cmd="search">Find projects…</button><button data-cmd="select">Select all text</button></div>
+        </details>
+        <details>
+            <summary><u>V</u>iew</summary>
+            <div><button data-cmd="tiles">Tiles</button><button data-cmd="list">List</button><button data-cmd="folders">Folders</button></div>
+        </details>
+        <details>
+            <summary>F<u>a</u>vorites</summary>
+            <div>
+                <a href="https://github.com/RaidToaster" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.linkedin.com/in/kevin-pramudya-mahardika-771748385/" target="_blank" rel="noopener">LinkedIn</a>
             </div>
-        </div>
+        </details>
+        <details>
+            <summary><u>T</u>ools</summary>
+            <div><button data-cmd="sort">Sort by name</button><button data-cmd="reset">Reset view</button></div>
+        </details>
+        <details>
+            <summary><u>H</u>elp</summary>
+            <div><button data-cmd="help">Using My Projects</button><button data-app="About Me">About Kevin</button></div>
+        </details>
+        <span class="flag"><img src="../../../Windows XP Icons/clipart2400718.png" alt=""></span>
+    </nav>
+    <nav class="toolbar" aria-label="Folder navigation">
+        <button data-cmd="back" title="Back"><img src="../../../Windows XP Icons/Back.png" alt="">Back</button>
+        <button data-cmd="forward" title="Forward" aria-label="Forward"><img src="../../../Windows XP Icons/Forward.png" alt=""></button>
+        <button data-cmd="up" title="Up one level" aria-label="Up one level"><img src="../../../Windows XP Icons/Up.png" alt=""></button>
+        <i></i>
+        <button data-cmd="search" aria-expanded="false"><img src="../../../Windows XP Icons/Search.png" alt="">Search</button>
+        <button data-cmd="folders" aria-pressed="false"><img src="../../../Windows XP Icons/Folder View.png" alt="">Folders</button>
+        <i></i>
+        <button data-cmd="view" aria-label="Change view" title="Change view"><img src="../../../Windows XP Icons/Control Panel.png" alt=""><span class="arrow"></span></button>
+    </nav>
+    <div class="address">
+        <label for="path">Address</label>
+        <select id="path" aria-label="Address">
+            <option value="docs">C:\My Documents</option>
+            <option value="home" selected>C:\My Documents\My Projects</option>
+        </select>
+        <button id="go"><img src="../../../Windows XP Icons/Forward.png" alt="">Go</button>
     </div>
+    <div id="search" hidden>
+        <label for="query">Find</label>
+        <input id="query" type="search" placeholder="Project name or technology">
+        <button class="xp-button" data-cmd="search">Close</button>
+    </div>
+    <main>
+        <aside>
+            <div class="tasks">
+                <details open>
+                    <summary>Project Tasks</summary>
+                    <div>
+                        <button data-cmd="preview"><img src="../../../Windows XP Icons/My Pictures.png" alt="">View screenshots</button>
+                        <button data-cmd="search"><img src="../../../Windows XP Icons/Search.png" alt="">Search projects</button>
+                        <a href="https://github.com/RaidToaster" target="_blank" rel="noopener"><img src="../../../Windows XP Icons/Internet Shortcut.png" alt="">Visit my GitHub</a>
+                    </div>
+                </details>
+                <details open>
+                    <summary>Other Places</summary>
+                    <div>
+                        <button data-app="Explorer"><img src="../../../Windows XP Icons/My Computer.png" alt="">My Computer</button>
+                        <button data-app="About Me"><img src="../../../Windows XP Icons/User Accounts.png" alt="">About Me</button>
+                        <button data-app="Contact"><img src="../../../Windows XP Icons/Email.png" alt="">Contact Me</button>
+                        <a href="../../../images/CV/CV.pdf" download="Kevin_Pramudya_Mahardika_CV.pdf"><img src="../../../Windows XP Icons/Generic Text Document.png" alt="">Download CV</a>
+                    </div>
+                </details>
+                <details open>
+                    <summary>Details</summary>
+                    <div class="details">
+                        <img src="../../../Windows XP Icons/Folder Opened.png" alt="">
+                        <strong>My Projects</strong>
+                        <span>File Folder</span>
+                        <span id="count"></span>
+                    </div>
+                </details>
+            </div>
+            <div class="tree" hidden>
+                <strong>Folders</strong>
+                <button data-app="Explorer"><img src="../../../Windows XP Icons/My Computer.png" alt="">My Computer</button>
+                <button data-cmd="docs"><img src="../../../Windows XP Icons/My Documents.png" alt="">My Documents</button>
+                <button data-cmd="home"><img src="../../../Windows XP Icons/Folder Opened.png" alt="">My Projects</button>
+            </div>
+        </aside>
+        <div id="contents" data-scroll></div>
+    </main>
+    <footer><span id="status" role="status"></span><span><img src="../../../Windows XP Icons/My Computer.png" alt="">My Computer</span></footer>
+    <dialog aria-labelledby="help-title">
+        <h2 id="help-title">Using My Projects</h2>
+        <p>Open the GitHub links to see the code or pull request. Select an earlier project to see its screenshots. Use the arrow keys to move between pictures, or Back to return to the folder.</p>
+        <p>Search finds projects by name or technology. Links to demos and code open in a new tab.</p>
+        <form method="dialog"><button class="xp-button default">OK</button></form>
+    </dialog>
     <script src="../projects-logic.js" type="module"></script>
 </body>
 </html>

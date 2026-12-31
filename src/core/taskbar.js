@@ -1,80 +1,63 @@
-// Core Taskbar: Renders the taskbar, start button, clock, and open window tabs.
-import { windows, activeWindow, setActiveWindow, minimizeWindow } from './windowManager.js';
+import { windows, activeWindow, revealWindow, minimizeWindow, toggleDesktop } from './windowManager.js';
 import { toggleStartMenu } from './startMenu.js';
+import { loadApp } from './appRegistry.js';
 
 const taskbar = document.getElementById('taskbar');
+taskbar.innerHTML = `
+    <button class="start-button" title="Start" aria-label="Start" aria-controls="start-menu" aria-expanded="false"></button>
+    <div class="quick-launch">
+        <button class="show-desktop" title="Show Desktop" aria-label="Show Desktop"><img src="Windows XP Icons/My Computer.png" alt=""></button>
+        <button class="restore-portfolio" title="Arrange portfolio windows" aria-label="Arrange portfolio windows"><img src="Windows XP Icons/Briefcase.png" alt=""></button>
+    </div>
+    <div class="window-buttons"></div>
+    <div class="taskbar-right">
+        <button class="tray-mail" title="Contact Me" aria-label="Contact Me"><img src="Windows XP Icons/Email.png" alt=""></button>
+        <img class="connection" src="Windows XP Icons/My Network Places.png" alt="">
+        <time class="clock"></time>
+    </div>`;
 
-// Create persistent elements (no full re-render each time)
-const taskbarLeft = document.createElement('div');
-taskbarLeft.className = 'taskbar-left';
+taskbar.querySelector('.start-button').onclick = () => toggleStartMenu();
+taskbar.querySelector('.show-desktop').onclick = toggleDesktop;
+taskbar.querySelector('.restore-portfolio').onclick = () => loadApp('Portfolio');
+taskbar.querySelector('.tray-mail').onclick = () => loadApp('Contact');
 
-const startButton = document.createElement('div');
-startButton.className = 'start-button';
-startButton.addEventListener('click', toggleStartMenu);
-taskbarLeft.appendChild(startButton);
-
-const windowButtons = document.createElement('div');
-windowButtons.className = 'window-buttons';
-taskbarLeft.appendChild(windowButtons);
-
-const taskbarRight = document.createElement('div');
-taskbarRight.className = 'taskbar-right';
-
-const clock = document.createElement('div');
-clock.className = 'clock';
-taskbarRight.appendChild(clock);
-
-taskbar.appendChild(taskbarLeft);
-taskbar.appendChild(taskbarRight);
-
-// Update only window buttons (no full clear)
-function updateWindowButtons() {
-    windowButtons.innerHTML = ''; // this part is cheap
-    windows.forEach(win => {
-        const button = document.createElement('div');
-        button.className = 'window-button';
-        if (win === activeWindow) button.classList.add('active');
-
-        if (win.iconUrl) {
-            const icon = document.createElement('img');
-            icon.src = win.iconUrl;
-            icon.className = 'taskbar-icon';
-            button.appendChild(icon);
+const buttons = taskbar.querySelector('.window-buttons');
+export function renderTaskbar() {
+    for (const button of [...buttons.children]) {
+        if (!windows.some(win => win.button === button)) button.remove();
+    }
+    for (const win of windows) {
+        if (!win.button) {
+            const button = document.createElement('button');
+            button.className = 'window-button';
+            button.title = win.title;
+            button.dataset.shortTitle = { 'About Me': 'About', Explorer: 'PC' }[win.name] || win.name;
+            button.innerHTML = `<img src="${win.iconUrl}" alt=""><span>${win.title}</span>`;
+            button.onclick = () => {
+                const rect = win.el.getBoundingClientRect();
+                if (win === activeWindow && rect.y >= 0 && rect.y < taskbar.offsetTop) minimizeWindow(win);
+                else revealWindow(win);
+            };
+            win.button = button;
+            buttons.append(button);
         }
-
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'taskbar-title';
-        titleSpan.textContent = win.title;
-        button.appendChild(titleSpan);
-
-        button.onclick = () => {
-            if (win.minimized) {
-                win.minimized = false;
-                win.el.classList.remove('minimized');
-                setActiveWindow(win);
-            } else if (win === activeWindow) {
-                minimizeWindow(win);
-                setActiveWindow(null);
-            } else {
-                setActiveWindow(win);
-            }
-        };
-
-        windowButtons.appendChild(button);
-    });
+        win.button.setAttribute('aria-pressed', win === activeWindow);
+    }
 }
 
-// Clock updater (runs once per minute)
+const clock = taskbar.querySelector('.clock');
 function updateClock() {
     const now = new Date();
-    clock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    clock.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    clock.dateTime = now.toISOString();
+    clock.title = now.toLocaleDateString(undefined, { dateStyle: 'full' });
+    setTimeout(updateClock, 60000 - (Date.now() % 60000));
 }
 updateClock();
-setInterval(updateClock, 1000 * 60);
 
-// Render function just updates buttons now
-function renderTaskbar() {
-    updateWindowButtons();
+function networkStatus() {
+    taskbar.querySelector('.connection').title = navigator.onLine ? 'Local Area Connection: Connected' : 'Offline';
 }
-
-export { renderTaskbar };
+networkStatus();
+window.addEventListener('online', networkStatus);
+window.addEventListener('offline', networkStatus);

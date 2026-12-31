@@ -1,91 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explorer</title>
+    <title>My Computer</title>
     <link rel="stylesheet" href="../css/explorer.css">
+    <script src="../explorer-logic.js" defer></script>
 </head>
-
 <body>
     <div class="explorer-container">
-        <div class="explorer-toolbar">
-            <div class="toolbar-buttons">
-                <button class="toolbar-button"><img src="/Windows XP Icons/Back.png" alt="Back"> Back</button>
-                <button class="toolbar-button"><img src="/Windows XP Icons/Forward.png" alt="Forward"> Forward</button>
-                <button class="toolbar-button"><img src="/Windows XP Icons/Up.png" alt="Up"> Up</button>
-                <div class="toolbar-separator"></div>
-                <button class="toolbar-button"><img src="/Windows XP Icons/Search.png" alt="Search"> Search</button>
-                <button class="toolbar-button"><img src="/Windows XP Icons/Folder View.png" alt="Folders">
-                    Folders</button>
-            </div>
-            <div class="address-bar-container">
-                <label for="address-bar">Address</label>
-                <input type="text" id="address-bar" class="address-bar" value="My Computer">
-            </div>
+        <nav class="menu-bar" aria-label="Explorer menus">
+            <details class="menu"><summary>File</summary><div class="menu-popup"><button data-app="Projects">Open portfolio</button><a href="../../../images/CV/CV.pdf" target="_blank" rel="noopener">Open CV</a><button data-app="Contact">Contact Kevin</button></div></details>
+            <details class="menu"><summary>View</summary><div class="menu-popup"><button id="menu-folders">Show / hide folders</button><button id="menu-view">Switch tiles / details</button><button id="menu-refresh">Refresh folder</button></div></details>
+            <details class="menu"><summary>Favorites</summary><div class="menu-popup"><a href="https://github.com/RaidToaster" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/kevin-pramudya-mahardika-771748385/" target="_blank" rel="noopener">LinkedIn</a></div></details>
+            <details class="menu"><summary>Help</summary><div class="menu-popup"><button data-app="About Me">About Kevin</button><button id="navigation-help">Navigation tips</button></div></details>
+            <span class="menu-owner">Kevin's Computer</span>
+        </nav>
+        <div class="explorer-toolbar" role="toolbar" aria-label="Navigation">
+            <button class="toolbar-button" id="back" disabled title="Back (Alt + Left)"><img src="../../../Windows XP Icons/Back.png" alt=""><span>Back</span></button>
+            <button class="toolbar-button icon-only" id="forward" disabled title="Forward (Alt + Right)" aria-label="Forward"><img src="../../../Windows XP Icons/Forward.png" alt=""></button>
+            <button class="toolbar-button icon-only" id="up" disabled title="Up one level (Alt + Up)" aria-label="Up one level"><img src="../../../Windows XP Icons/Up.png" alt=""></button>
+            <span class="toolbar-separator"></span>
+            <button class="toolbar-button" id="search-toggle" aria-expanded="false" aria-controls="search-panel"><img src="../../../Windows XP Icons/Search.png" alt=""><span>Search</span></button>
+            <button class="toolbar-button" id="folders-toggle" aria-pressed="false"><img src="../../../Windows XP Icons/Folder View.png" alt=""><span>Folders</span></button>
+            <span class="toolbar-separator"></span>
+            <button class="toolbar-button" id="view-toggle" title="Switch tiles / details" aria-pressed="false"><img src="../../../Windows XP Icons/Explorer.png" alt=""><span>Views</span></button>
         </div>
+        <form class="address-bar-container" id="address-form">
+            <label for="address-bar">Address</label><img src="../../../Windows XP Icons/My Computer.png" alt="" id="address-icon">
+            <input id="address-bar" value="My Computer" autocomplete="off" spellcheck="false" aria-describedby="address-help">
+            <button type="submit" class="go-button" title="Go to this folder"><img src="../../../Windows XP Icons/Forward.png" alt="">Go</button>
+        </form>
+        <span class="sr-only" id="address-help">Enter My Computer, My Documents, My Pictures, Portfolio, or Internet.</span>
+        <form id="search-panel" class="search-panel" hidden role="search"><label for="file-search">Search this folder:</label><input id="file-search" type="search" placeholder="File or folder name" autocomplete="off"><button type="button" id="clear-search">Clear</button></form>
         <div class="explorer-main-area">
-            <div class="explorer-sidebar">
-                <div class="sidebar-panel">
-                    <div class="sidebar-header">System Tasks</div>
-                    <div class="sidebar-content">
-                        <a><img src="/Windows XP Icons/Help and Support.png" class="icon-sm"> View system
-                            information</a>
-                        <a><img src="/Windows XP Icons/Add New Programs.png" class="icon-sm"> Add or remove programs</a>
-                        <a><img src="/Windows XP Icons/Control Panel.png" class="icon-sm"> Change a setting</a>
-                    </div>
+            <aside class="explorer-sidebar" aria-label="Folder navigation">
+                <div id="tasks-panel">
+                    <section class="sidebar-panel"><h2 class="sidebar-header">System Tasks <span aria-hidden="true">⌃</span></h2><div class="sidebar-content">
+                        <button data-app="About Me"><img src="../../../Windows XP Icons/Help and Support.png" alt="">View information about Kevin</button>
+                        <button data-app="Projects"><img src="../../../Windows XP Icons/Briefcase.png" alt="">View portfolio projects</button>
+                        <button data-app="Contact"><img src="../../../Windows XP Icons/Email.png" alt="">Get in touch</button>
+                    </div></section>
+                    <section class="sidebar-panel"><h2 class="sidebar-header">Other Places <span aria-hidden="true">⌃</span></h2><div class="sidebar-content">
+                        <button data-folder="home"><img src="../../../Windows XP Icons/My Computer.png" alt="">My Computer</button>
+                        <button data-folder="documents"><img src="../../../Windows XP Icons/My Documents.png" alt="">My Documents</button>
+                        <button data-folder="pictures"><img src="../../../Windows XP Icons/My Pictures.png" alt="">My Pictures</button>
+                        <button data-folder="internet"><img src="../../../Windows XP Icons/My Network Places.png" alt="">Internet</button>
+                    </div></section>
                 </div>
-                <div class="sidebar-panel">
-                    <div class="sidebar-header">Other Places</div>
-                    <div class="sidebar-content">
-                        <a><img src="/Windows XP Icons/My Network Places.png" class="icon-sm"> My Network Places</a>
-                        <a><img src="/Windows XP Icons/My Documents.png" class="icon-sm"> My Documents</a>
-                        <a><img src="/Windows XP Icons/Shared Folder.png" class="icon-sm"> Shared Documents</a>
-                        <a><img src="/Windows XP Icons/Control Panel.png" class="icon-sm"> Control Panel</a>
-                    </div>
-                </div>
-                <div class="sidebar-panel">
-                    <div class="sidebar-header">Details</div>
-                    <div class="sidebar-content">
-                        <p><img src="/Windows XP Icons/Favorites.png" class="icon-sm"> Star </p>
-                        <a href="#">Medium</a>
-                        <a href="#">Minesweeper</a>
-                    </div>
-                </div>
-            </div>
-            <div class="explorer-main-content">
-                <div class="content-section">
-                    <div class="section-title">Files Stored on This Computer</div>
-                    <div class="section-body">
-                        <div class="item"><img src="/Windows XP Icons/Shared Folder.png">Shared Documents</div>
-                        <div class="item"><img src="/Windows XP Icons/My Documents.png">User's Documents</div>
-                    </div>
-                </div>
-                <div class="content-section">
-                    <div class="section-title">Hard Disk Drives</div>
-                    <div class="section-body">
-                        <div class="item"><img src="/Windows XP Icons/Local Disk.png">Local Disk (C:)</div>
-                    </div>
-                </div>
-                <div class="content-section">
-                    <div class="section-title">Devices with Removable Storage</div>
-                    <div class="section-body">
-                        <div class="item"><img src="/Windows XP Icons/CD-ROM.png">CD Drive (D:)</div>
-                    </div>
-                </div>
-                <div class="content-section">
-                    <div class="section-title">About Me</div>
-                    <div class="section-body">
-                        <a href="https://github.com/RaidToaster" target="_blank" class="item"><img
-                                src="/Windows XP Icons/github.png">GitHub</a>
-                        <a href="#" target="_blank" class="item"><img src="/Windows XP Icons/Internet Shortcut.png">My
-                            Website (This One!)</a>
-                    </div>
-                </div>
-            </div>
+                <section class="sidebar-panel folder-panel" id="folder-tree" hidden><h2 class="sidebar-header">Folders</h2><nav class="sidebar-content" aria-label="Folders">
+                    <button data-folder="home"><img src="../../../Windows XP Icons/My Computer.png" alt="">My Computer</button>
+                    <div class="tree-children"><button data-folder="documents"><img src="../../../Windows XP Icons/My Documents.png" alt="">My Documents</button><button data-folder="pictures"><img src="../../../Windows XP Icons/My Pictures.png" alt="">My Pictures</button><button data-folder="portfolio"><img src="../../../Windows XP Icons/Local Disk.png" alt="">Portfolio (C:)</button><button data-folder="internet"><img src="../../../Windows XP Icons/My Network Places.png" alt="">Internet</button></div>
+                </nav></section>
+                <section class="sidebar-panel details-panel"><h2 class="sidebar-header">Details <span aria-hidden="true">⌃</span></h2><div class="sidebar-content"><img id="details-icon" class="details-icon" src="../../../Windows XP Icons/My Computer.png" alt=""><strong id="details-title">My Computer</strong><p id="details-description">Kevin Pramudya Mahardika's portfolio, documents and project pictures.</p></div></section>
+            </aside>
+            <main class="explorer-main-content" id="folder-content" aria-label="My Computer"></main>
         </div>
+        <footer class="status-bar"><span id="status" role="status" aria-live="polite"></span><span class="status-hint">Click an item to open</span></footer>
     </div>
 </body>
-
 </html>

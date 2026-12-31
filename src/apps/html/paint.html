@@ -1,88 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paint</title>
-    <link rel="stylesheet" href="../css/paint.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untitled - Paint</title><link rel="stylesheet" href="../css/paint.css">
 </head>
-
 <body>
-    <div class="paint-container">
-        <!-- Menu Bar -->
-        <div class="menu-bar">
-            <div class="menu-item">File</div>
-            <div class="menu-item">Edit</div>
-            <div class="menu-item">View</div>
-            <div class="menu-item">Image</div>
-            <div class="menu-item">Colors</div>
-            <div class="menu-item">Help</div>
-        </div>
-
-        <!-- Toolbar -->
-        <div class="toolbar">
-            <div class="tool-group">
-                <button class="tool-btn active" data-tool="brush" title="Brush">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                    </svg>
-                </button>
-                <button class="tool-btn" data-tool="eraser" title="Eraser">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 20H8l-6-6 6-6h12l6 6-6 6z"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="tool-group">
-                <label>Size:</label>
-                <input type="range" id="brush-size" min="1" max="50" value="5">
-                <span id="size-value">5</span>
-            </div>
-        </div>
-
-        <!-- Main Content Area -->
-        <div class="main-area">
-            <!-- Canvas -->
-            <div class="canvas-container">
-                <canvas id="paint-canvas"></canvas>
-            </div>
-        </div>
-
-        <!-- Color Palette at Bottom -->
-        <div class="color-palette">
-            <div class="color-row">
-                <button class="color-btn" data-color="#000000" style="background-color: #000000;"></button>
-                <button class="color-btn" data-color="#FFFFFF" style="background-color: #FFFFFF; border: 1px solid #ccc;"></button>
-                <button class="color-btn" data-color="#FF0000" style="background-color: #FF0000;"></button>
-                <button class="color-btn" data-color="#00FF00" style="background-color: #00FF00;"></button>
-                <button class="color-btn" data-color="#0000FF" style="background-color: #0000FF;"></button>
-                <button class="color-btn" data-color="#FFFF00" style="background-color: #FFFF00;"></button>
-                <button class="color-btn" data-color="#FF00FF" style="background-color: #FF00FF;"></button>
-                <button class="color-btn" data-color="#00FFFF" style="background-color: #00FFFF;"></button>
-            </div>
-            <div class="color-row">
-                <button class="color-btn" data-color="#800000" style="background-color: #800000;"></button>
-                <button class="color-btn" data-color="#008000" style="background-color: #008000;"></button>
-                <button class="color-btn" data-color="#000080" style="background-color: #000080;"></button>
-                <button class="color-btn" data-color="#808000" style="background-color: #808000;"></button>
-                <button class="color-btn" data-color="#800080" style="background-color: #800080;"></button>
-                <button class="color-btn" data-color="#008080" style="background-color: #008080;"></button>
-                <button class="color-btn" data-color="#C0C0C0" style="background-color: #C0C0C0;"></button>
-                <button class="color-btn" data-color="#808080" style="background-color: #808080;"></button>
-            </div>
-        </div>
-
-        <!-- Status Bar -->
-        <div class="status-bar">
-            <span id="current-tool">Brush</span>
-            <span id="current-color" class="color-indicator"></span>
-            <span id="canvas-info">Ready</span>
-        </div>
-    </div>
-
-    <script src="../paint-logic.js" type="module"></script>
-</body>
-
-</html>
+<main class="paint-container" aria-label="Paint">
+<nav class="menu-bar" aria-label="Paint menus">
+<details class="menu"><summary><u>F</u>ile</summary><div class="menu-popup">
+<button data-action="new">New <span>Ctrl+N</span></button><button data-action="save">Save as PNG… <span>Ctrl+S</span></button>
+</div></details>
+<details class="menu"><summary><u>E</u>dit</summary><div class="menu-popup">
+<button data-action="undo">Undo <span>Ctrl+Z</span></button><button data-action="redo">Redo <span>Ctrl+Y</span></button>
+</div></details>
+<details class="menu"><summary><u>V</u>iew</summary><div class="menu-popup">
+<button data-action="toolbox" aria-pressed="true">✓ Tool Box</button><button data-action="palette" aria-pressed="true">✓ Color Box</button><button data-action="status" aria-pressed="true">✓ Status Bar</button>
+</div></details>
+<details class="menu"><summary><u>I</u>mage</summary><div class="menu-popup"><button data-action="clear">Clear Image</button></div></details>
+<details class="menu"><summary><u>C</u>olors</summary><div class="menu-popup"><button data-action="color">Edit Colors…</button></div></details>
+<details class="menu"><summary><u>H</u>elp</summary><div class="menu-popup menu-popup-right"><button data-action="help">About Paint</button></div></details>
+</nav>
+<div class="main-area">
+<aside class="toolbar" aria-label="Tool box"><div class="tool-grid">
+<button class="tool-btn" data-tool="eraser" title="Eraser" aria-label="Eraser" aria-pressed="false">▱</button>
+<button class="tool-btn" data-tool="fill" title="Fill with color" aria-label="Fill with color" aria-pressed="false">▨</button>
+<button class="tool-btn" data-tool="picker" title="Pick color" aria-label="Pick color" aria-pressed="false">⌁</button>
+<button class="tool-btn" data-tool="pencil" title="Pencil" aria-label="Pencil" aria-pressed="false">✎</button>
+<button class="tool-btn active" data-tool="brush" title="Brush" aria-label="Brush" aria-pressed="true">▰</button>
+<button class="tool-btn" data-tool="line" title="Line" aria-label="Line" aria-pressed="false">╱</button>
+<button class="tool-btn" data-tool="rectangle" title="Rectangle" aria-label="Rectangle" aria-pressed="false">□</button>
+<button class="tool-btn" data-tool="ellipse" title="Ellipse" aria-label="Ellipse" aria-pressed="false">○</button>
+</div><div class="tool-options"><label for="brush-size">Size</label><input type="range" id="brush-size" min="1" max="24" value="3" aria-label="Brush size"><output id="size-value" for="brush-size">3 px</output></div>
+</aside>
+<div class="canvas-container" aria-label="Drawing area"><canvas id="paint-canvas" width="640" height="400" aria-label="Drawing canvas. Choose a tool and drag to draw."></canvas></div>
+</div>
+<div class="color-palette" aria-label="Color box">
+<div class="selected-colors" title="Current drawing color"><span class="background-color"></span><span id="current-color"></span></div>
+<div class="swatches">
+<button class="color-btn active" data-color="#000000" style="--swatch:#000000" aria-label="Black" aria-pressed="true"></button>
+<button class="color-btn" data-color="#808080" style="--swatch:#808080" aria-label="Gray" aria-pressed="false"></button>
+<button class="color-btn" data-color="#800000" style="--swatch:#800000" aria-label="Dark red" aria-pressed="false"></button>
+<button class="color-btn" data-color="#808000" style="--swatch:#808000" aria-label="Olive" aria-pressed="false"></button>
+<button class="color-btn" data-color="#008000" style="--swatch:#008000" aria-label="Dark green" aria-pressed="false"></button>
+<button class="color-btn" data-color="#008080" style="--swatch:#008080" aria-label="Teal" aria-pressed="false"></button>
+<button class="color-btn" data-color="#000080" style="--swatch:#000080" aria-label="Navy" aria-pressed="false"></button>
+<button class="color-btn" data-color="#800080" style="--swatch:#800080" aria-label="Purple" aria-pressed="false"></button>
+<button class="color-btn" data-color="#ffffff" style="--swatch:#ffffff" aria-label="White" aria-pressed="false"></button>
+<button class="color-btn" data-color="#c0c0c0" style="--swatch:#c0c0c0" aria-label="Silver" aria-pressed="false"></button>
+<button class="color-btn" data-color="#ff0000" style="--swatch:#ff0000" aria-label="Red" aria-pressed="false"></button>
+<button class="color-btn" data-color="#ffff00" style="--swatch:#ffff00" aria-label="Yellow" aria-pressed="false"></button>
+<button class="color-btn" data-color="#00ff00" style="--swatch:#00ff00" aria-label="Green" aria-pressed="false"></button>
+<button class="color-btn" data-color="#00ffff" style="--swatch:#00ffff" aria-label="Cyan" aria-pressed="false"></button>
+<button class="color-btn" data-color="#0000ff" style="--swatch:#0000ff" aria-label="Blue" aria-pressed="false"></button>
+<button class="color-btn" data-color="#ff00ff" style="--swatch:#ff00ff" aria-label="Magenta" aria-pressed="false"></button>
+</div><label class="custom-color" title="Edit colors">Edit…<input id="custom-color" type="color" value="#000000" aria-label="Custom drawing color"></label>
+</div>
+<footer class="status-bar"><span id="current-tool">Brush: Drag to draw.</span><span id="coordinates">0, 0</span><span id="canvas-info">640 × 400 px</span></footer>
+</main>
+<dialog id="paint-help" aria-labelledby="paint-help-title">
+    <h2 id="paint-help-title"><img src="../../../Windows XP Icons/Paint.png" alt=""> Paint</h2>
+    <p>Select a tool and a color, then drag on the canvas to draw.</p>
+    <p>Press Ctrl+Z to undo a change or Ctrl+S to save your drawing as a PNG.</p>
+    <form method="dialog"><button>OK</button></form>
+</dialog>
+<script src="../paint-logic.js" type="module"></script>
+</body></html>

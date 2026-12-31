@@ -11,7 +11,7 @@ function registerApp(name, icon, launchFunction) {
 function loadApp(name) {
     const app = apps.get(name);
     if (app && app.launch) {
-        app.launch();
+        return app.launch();
     } else {
         console.error(`App "${name}" not found or has no launch function.`);
     }

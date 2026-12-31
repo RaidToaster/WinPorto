@@ -1,334 +1,109 @@
-:root {
-    --primary-color: #2c3e50;
-    --secondary-color: #3498db;
-    --accent-color: #2980b9;
-    --background-color: #f4f7f6;
-    --text-color: #333;
-    --light-text-color: #ecf0f1;
-    --card-background: #fff;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
+@import url('xp.css');
 
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.6;
-    background-color: var(--background-color);
-    color: var(--text-color);
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-}
-
-.container {
-    display: flex;
-    max-width: 1400px;
-    margin: 2rem auto;
-    background: var(--card-background);
-    box-shadow: var(--shadow);
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.sidebar-about-me {
-    width: 320px;
-    background: var(--primary-color);
-    color: var(--light-text-color);
-    padding: 40px;
-    position: sticky;
-    top: 0;
+main {
     display: flex;
     flex-direction: column;
+    height: 100%;
+    padding: 13px 12px 0;
+    margin: auto;
+    max-width: 840px;
 }
-
-.profile {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.profile-pic {
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    border: 4px solid var(--secondary-color);
-    margin-bottom: 20px;
-    object-fit: cover;
-}
-
-.profile h2 {
-    margin: 0;
-    font-size: 1.6em;
-}
-
-.profile p {
-    margin: 8px 0 0;
-    font-size: 0.95em;
-    color: #bdc3c7;
-}
-
-.nav-menu ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.nav-menu li a {
-    display: block;
-    padding: 14px 20px;
-    color: var(--light-text-color);
-    text-decoration: none;
-    border-radius: 6px;
-    transition: background 0.3s, color 0.3s;
-    font-weight: 500;
-}
-
-.nav-menu li a:hover,
-.nav-menu li a.active {
-    background: var(--secondary-color);
-    color: #fff;
-}
-
-/* Main Content */
-.main-content {
-    flex: 1;
-    padding: 40px 50px;
-    overflow-y: auto;
-}
-
-.content-section {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    margin-bottom: 50px;
-}
-
-.content-section.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.content-section h1 {
-    font-size: 2.8em;
-    color: var(--primary-color);
-    border-bottom: 3px solid var(--secondary-color);
-    padding-bottom: 15px;
-    margin-bottom: 30px;
-}
-
-/* Timeline for Education */
-.timeline {
+nav { display: flex; align-items: end; padding-left: 2px; }
+[role="tab"] {
     position: relative;
-    padding-left: 35px;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    left: 12px;
-    top: 5px;
-    bottom: 5px;
-    width: 3px;
-    background: var(--secondary-color);
-}
-
-.timeline-item {
-    margin-bottom: 25px;
-    position: relative;
-}
-
-.timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -29px;
-    top: 8px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--accent-color);
-    border: 3px solid var(--card-background);
-}
-
-.timeline-item h3 {
-    margin: 0;
-    color: var(--accent-color);
-    font-size: 1.4em;
-}
-
-.timeline-item p,
-.timeline-item ul {
-    margin-top: 8px;
-}
-
-/* Card Layout for Experience and Projects */
-.card-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 25px;
-}
-
-.card {
-    background: #fdfdfd;
-    padding: 25px;
-    border-radius: 10px;
-    border-left: 6px solid var(--secondary-color);
-    transition: transform 0.3s, box-shadow 0.3s;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
-}
-
-.card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow);
-}
-
-.card h3 {
-    margin-top: 0;
-    color: var(--primary-color);
-    font-size: 1.3em;
-}
-
-.card ul {
-    padding-left: 20px;
-}
-
-/* Skills Section */
-.skills-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.skill-badge {
-    background: var(--secondary-color);
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 25px;
-    font-size: 0.9em;
-    font-weight: 500;
-    transition: background 0.3s, transform 0.2s;
-}
-
-.skill-badge:hover {
-    background: var(--accent-color);
-    transform: scale(1.05);
-}
-
-/* Certifications Section */
-.certifications-container {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-}
-
-.certification-item {
-    background: #fdfdfd;
-    padding: 25px;
-    border-radius: 10px;
-    border-left: 6px solid var(--secondary-color);
-    transition: transform 0.3s, box-shadow 0.3s;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.certification-item:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow);
-}
-
-.cert-text h3 {
-    margin: 0;
-    color: var(--primary-color);
-    font-size: 1.3em;
-}
-
-.cert-image {
-    flex-shrink: 0;
-}
-
-.cert-image img {
-    max-width: 200px;
-    max-height: 150px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    transition: transform 0.3s ease;
-}
-
-.cert-image img:hover {
-    transform: scale(1.02);
-}
-
-/* Contact Section */
-.contact-container {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-}
-
-.contact-container a,
-.contact-container p {
-    text-decoration: none;
-    color: var(--accent-color);
-    font-weight: 500;
-}
-
-.cv-download-button {
-    background: var(--secondary-color);
-    color: #fff !important;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 0.9em;
-    font-weight: 600;
-    transition: background 0.3s, transform 0.2s;
-    display: inline-block;
-    text-align: center;
-    text-decoration: none;
-    margin-top: 15px;
-    border: none;
+    border: 1px solid #919b9c;
+    border-radius: 3px 3px 0 0;
+    border-bottom: 0;
+    background: linear-gradient(#fff, #f2f1eb 80%, #e0ded7);
+    padding: 3px clamp(6px, 2.3vw, 16px);
+    font-size: 12px;
+    margin-right: -1px;
     cursor: pointer;
-    width: 100%;
-    box-sizing: border-box;
 }
-
-.cv-download-button:hover {
-    background: var(--accent-color);
-    transform: translateY(-2px);
+[role="tab"][aria-selected="true"], [role="tab"]:hover {
+    box-shadow: inset 0 2px #ffc73c;
+    border-top-color: #e68b2c;
 }
-
-.cv-download-container {
-    text-align: center;
+[role="tab"][aria-selected="true"] {
+    z-index: 1;
+    background: #fff;
+    padding: 5px clamp(7px, 2.6vw, 18px) 4px;
+    margin: 0 -2px -1px;
 }
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-    .container {
-        flex-direction: column;
-        margin: 0;
-        border-radius: 0;
-    }
-
-    .sidebar-about-me {
-        width: 100%;
-        position: static;
-        height: auto;
-        padding: 30px;
-        box-sizing: border-box;
-    }
-
-    .main-content {
-        padding: 30px;
-    }
+[role="tab"]:focus-visible { outline-offset: -4px; }
+.xp-panel {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: clamp(12px, 3.5vh, 24px) clamp(14px, 4.2vw, 30px);
+    border: 1px solid #919b9c;
+    background: linear-gradient(#fff, #fbfbf8);
+    box-shadow: 1px 1px 1px #dad7c9;
+    font-size: clamp(12px, 3vw, 14px);
 }
+h1, h2, p { margin: 0; }
+h1, h2 { color: #173e8a; }
+h1 { font: bold clamp(17px, 5.1vw, 28px)/1.12 'Trebuchet MS', Tahoma, sans-serif; letter-spacing: -.45px; }
+h2 { font-size: 1.02em; line-height: 1.35; }
+header { display: flex; align-items: center; gap: clamp(12px, 3.5vw, 24px); }
+header img { width: clamp(50px, 15vw, 84px); }
+header p { font-size: 1.07em; margin-top: 4px; color: #313d5b; }
+#general { min-height: 100%; display: flex; flex-direction: column; max-height: 610px; }
+.summary { margin: clamp(8px, 2.5vh, 15px) 0; line-height: 1.5; }
+.facts { border-top: 1px solid #d5dce8; padding-top: 9px; display: grid; gap: 7px; flex: 1; }
+.facts > div { display: flex; align-items: center; gap: 13px; }
+.facts > div > div { flex: 1; }
+.facts h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+.facts small { color: #536178; font-weight: normal; font-size: 11px; }
+.facts img { width: 28px; height: 28px; }
+.facts p, .facts a { font-size: .96em; }
+section:not(#general) { line-height: 1.55; }
+section:not(#general) h2 { margin-bottom: 4px; font-size: 1.1em; }
+section:not(#general) h2:not(:first-child) { margin-top: 18px; }
+.byline { margin-bottom: 4px; color: #536178; }
+#experience h3 { font-size: 1em; margin: 12px 0 4px; }
+#experience ul { margin: 0; padding-left: 18px; }
+#experience li + li { margin-top: 5px; }
+.certificate { width: min(100%, 320px); max-height: 44vh; margin-top: 6px; object-fit: contain; object-position: left; }
+footer { display: flex; align-items: center; justify-content: end; gap: 8px; padding: 10px 0; }
+footer span { margin-right: auto; color: #424856; }
+footer .xp-button { min-width: 88px; }
 
-@media (max-width: 768px) {
-    .main-content {
-        padding: 20px;
-    }
-
-    .content-section h1 {
-        font-size: 2.2em;
-    }
-
-    .card-container {
-        grid-template-columns: 1fr;
-    }
+@media (max-height: 447px) {
+    main { padding-top: 10px; }
+    .xp-panel { padding-block: 10px; }
+    header img { width: clamp(49px, calc(30vh - 62px), 67px); }
+    .facts { gap: 5px; padding-top: 6px; }
+    .summary { margin: 7px 0; }
+    footer { padding: 8px 0; }
+}
+@media (max-height: 386px) {
+    .summary { display: none; }
+    .facts { margin-top: 8px; gap: 4px; }
+    .xp-panel { font-size: 12px; }
+}
+@media (max-height: 320px) {
+    header img { width: 43px; }
+    .xp-panel { padding-block: 6px; }
+    .facts { gap: 3px; padding-top: 3px; margin-top: 5px; }
+    .facts img { width: 21px; height: 21px; }
+    h2 { line-height: 1.15; }
+}
+@media (max-width: 392px) {
+    main { padding-inline: 7px; }
+    .xp-panel { padding-inline: 11px; }
+    [role="tab"], [role="tab"][aria-selected="true"] { padding-inline: 6px; font-size: 11px; }
+    .facts > div { gap: 8px; }
+    .facts img { width: 23px; height: 23px; }
+    header { gap: 9px; }
+    header p { font-size: 12px; }
+    .xp-panel { padding-block: 10px; }
+    .summary { margin: 7px 0; }
+    footer span { font-size: 11px; }
+    footer .xp-button { min-width: 66px; padding-inline: 8px; }
+}
+@media (max-width: 318px) {
+    .facts { gap: 5px; }
+    footer { gap: 5px; }
+    footer .xp-button { min-width: 60px; padding-inline: 6px; }
 }

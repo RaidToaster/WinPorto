@@ -1,495 +1,212 @@
-// Core Window Manager: Manages all application windows, including their state, position, and rendering order.
 import { renderTaskbar } from './taskbar.js';
-import { throttle } from './utils.js';
+import { closeStartMenu } from './startMenu.js';
 
-const windows = [];
-let activeWindow = null;
-let nextWindowId = 1;
-let zIndexCounter = 0;
-const windowContainer = document.getElementById('window-container');
+const container = document.getElementById('window-container');
+const stacked = matchMedia('(max-width: 939px), (max-height: 559px)');
+export const windows = [];
+export let activeWindow = null;
+let nextZ = 0;
+let desktopGroup = [];
+const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 
-function createWindow(title, content, iconUrl, windowClass = '') {
-    const windowEl = document.createElement('div');
-    windowEl.className = `window ${windowClass}`.trim();
+// Keep a column of shortcuts and some of the Bliss backdrop visible around the windows.
+function initialBounds(name) {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    const width = Math.min(w - 134, Math.round(w * 0.86), 1390);
+    const height = Math.min(h - 28, Math.max(630, Math.round(h * .85)), 820);
+    const x = Math.max(98, Math.round((w - width) / 2 + 33));
+    const y = Math.max(10, Math.round((h - height) * .44));
+    const gap = clamp(Math.round(width * .022), 16, 32);
+    const offset = w > 1140 ? Math.round(gap * 1.3) : 0;
+    const left = Math.round((width - gap) * .415);
+    const contact = clamp(Math.round(height * .29), 159, 221);
+    const space = height < 610 ? 12 : 20;
 
-    // Mobile-responsive positioning
-    const isMobile = window.innerWidth <= 768;
-    const baseOffset = isMobile ? 10 : 50;
-    const spacing = isMobile ? 15 : 30;
-
-    windowEl.style.left = `${baseOffset + (windows.length % 10) * spacing}px`;
-    windowEl.style.top = `${baseOffset + (windows.length % 10) * spacing}px`;
-
-    const titleBar = document.createElement('div');
-    titleBar.className = 'title-bar';
-
-    const titleText = document.createElement('span');
-    titleText.className = 'title-text';
-    titleText.textContent = title;
-
-    if (iconUrl) {
-        const icon = document.createElement('img');
-        icon.src = iconUrl;
-        icon.className = 'window-icon';
-        titleBar.appendChild(icon);
-        titleText.classList.add('has-icon');
-    }
-
-    const titleButtons = document.createElement('div');
-    titleButtons.className = 'title-buttons';
-
-    const minButton = document.createElement('button');
-    minButton.className = 'title-button';
-    minButton.innerHTML = '<img src="../../Windows XP Icons/Minimize.png" alt="Minimize">';
-
-    const maxButton = document.createElement('button');
-    maxButton.className = 'title-button';
-    maxButton.innerHTML = '<img src="../../Windows XP Icons/Maximize.png" alt="Maximize">';
-
-    const closeButton = document.createElement('button');
-    closeButton.className = 'title-button';
-    closeButton.innerHTML = '<img src="../../Windows XP Icons/Exit.png" alt="Close">';
-
-    titleButtons.appendChild(minButton);
-    titleButtons.appendChild(maxButton);
-    titleButtons.appendChild(closeButton);
-
-    if (!iconUrl) {
-        titleText.classList.remove('has-icon');
-    }
-    titleBar.appendChild(titleText);
-    titleBar.appendChild(titleButtons);
-
-    titleBar.addEventListener('mousedown', (e) => {
-        if (e.target.closest('.title-button')) return;
-
-        let isDragging = true;
-        const offsetX = e.clientX - windowEl.offsetLeft;
-        const offsetY = e.clientY - windowEl.offsetTop;
-
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
-
-        setActiveWindow(newWindow);
-
-        // Cache container dimensions to avoid repeated getBoundingClientRect calls
-        const containerRect = windowContainer.getBoundingClientRect();
-        const windowRect = windowEl.getBoundingClientRect();
-
-        // Use requestAnimationFrame for smooth dragging
-        let animationId = null;
-
-        const onMouseMove = function (e) {
-            if (isDragging) {
-                if (animationId) {
-                    cancelAnimationFrame(animationId);
-                }
-
-                animationId = requestAnimationFrame(() => {
-                    let newLeft = e.clientX - offsetX;
-                    let newTop = e.clientY - offsetY;
-
-                    // Clamp position using cached dimensions
-                    newLeft = Math.max(0, Math.min(newLeft, containerRect.width - windowRect.width));
-                    newTop = Math.max(0, Math.min(newTop, containerRect.height - windowRect.height));
-
-                    // Use transform for smoother animation
-                    windowEl.style.transform = `translate(${newLeft}px, ${newTop}px)`;
-                    windowEl.style.left = '0px';
-                    windowEl.style.top = '0px';
-                });
-            }
-        };
-
-        function onMouseUp() {
-            if (animationId) {
-                cancelAnimationFrame(animationId);
-            }
-            isDragging = false;
-
-            // Final position update
-            if (windowEl.style.transform) {
-                const transform = windowEl.style.transform;
-                const match = transform.match(/translate\(([^,]+),\s*([^)]+)\)/);
-                if (match) {
-                    const [, x, y] = match;
-                    windowEl.style.left = x;
-                    windowEl.style.top = y;
-                }
-                windowEl.style.transform = '';
-            }
-
-            windowEl.removeChild(shield);
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
+    switch (name) {
+        case 'About Me':
+            return [x, y, left, height - contact - space];
+        case 'Contact':
+            return [x + offset, y + height - contact, left - offset, contact];
+        case 'Projects':
+            return [x + left + gap, y + space, width - left - gap, height - space * 2];
+        default: {
+            const appWidth = Math.min(w - 64, name === 'Paint' ? 910 : 780);
+            const appHeight = Math.min(h - 50, name === 'Paint' ? 735 : 540);
+            return [Math.round((w - appWidth) / 2), Math.round((h - appHeight) / 2), appWidth, appHeight];
         }
-
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-
-    const contentArea = document.createElement('div');
-    contentArea.className = 'content-area';
-
-    if (typeof content === 'string') {
-        const iframe = document.createElement('iframe');
-        iframe.src = content;
-        iframe.style.width = '100%';
-        iframe.style.height = '100%';
-        iframe.style.border = 'none';
-        contentArea.appendChild(iframe);
-    } else if (typeof content === 'function') {
-        content(contentArea);
     }
-
-    windowEl.appendChild(titleBar);
-    windowEl.appendChild(contentArea);
-    windowContainer.appendChild(windowEl);
-
-    const newWindow = {
-        id: nextWindowId++,
-        title,
-        el: windowEl,
-        contentArea,
-        content,
-        iconUrl,
-        minimized: false,
-    };
-
-    // Store reference to window object on DOM element for easy access
-    windowEl.windowObj = newWindow;
-
-    contentArea.addEventListener('mousedown', (e) => {
-        if (activeWindow === newWindow) {
-            e.preventDefault();
-            e.stopPropagation();
-            return; // Don't propagate to iframe if already active
-        }
-        setActiveWindow(newWindow);
-    });
-
-    windows.push(newWindow);
-    setActiveWindow(newWindow);
-    renderTaskbar();
-
-    minButton.onclick = (e) => {
-        e.stopPropagation();
-        minimizeWindow(newWindow);
-    };
-
-    maxButton.onclick = (e) => {
-        e.stopPropagation();
-        maximizeWindow(newWindow);
-    };
-
-    closeButton.onclick = (e) => {
-        e.stopPropagation();
-        closeWindow(newWindow);
-    };
-
-    // Bottom-right corner resize (diagonal)
-    const resizeHandle = document.createElement('div');
-    resizeHandle.className = 'resize-handle';
-    resizeHandle.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        let isResizing = true;
-        const startX = e.clientX;
-        const startY = e.clientY;
-        const currentLeft = parseFloat(windowEl.style.left) || 0;
-        const currentTop = parseFloat(windowEl.style.top) || 0;
-        const startWidth = windowEl.offsetWidth;
-        const startHeight = windowEl.offsetHeight;
-
-        // Cache container dimensions for resize operations
-        const containerRect = windowContainer.getBoundingClientRect();
-
-        setActiveWindow(newWindow);
-
-        // Use requestAnimationFrame for smooth resizing
-        let resizeAnimationId = null;
-
-        const onMouseMove = (e) => {
-            if (isResizing) {
-                if (resizeAnimationId) {
-                    cancelAnimationFrame(resizeAnimationId);
-                }
-
-                resizeAnimationId = requestAnimationFrame(() => {
-                    const deltaX = e.clientX - startX;
-                    const deltaY = e.clientY - startY;
-                    const isMobile = window.innerWidth <= 768;
-                    const minWidth = isMobile ? 250 : 200;
-                    const minHeight = isMobile ? 180 : 150;
-                    let newWidth = Math.max(minWidth, startWidth + deltaX);
-                    let newHeight = Math.max(minHeight, startHeight + deltaY);
-
-                    // Use cached container dimensions
-                    const maxWidth = containerRect.width - currentLeft;
-                    const maxHeight = containerRect.height - currentTop;
-                    newWidth = Math.min(newWidth, maxWidth);
-                    newHeight = Math.min(newHeight, maxHeight);
-
-                    // Batch style updates
-                    windowEl.style.width = `${newWidth}px`;
-                    windowEl.style.height = `${newHeight}px`;
-                });
-            }
-        };
-
-        const onMouseUp = () => {
-            if (resizeAnimationId) {
-                cancelAnimationFrame(resizeAnimationId);
-            }
-            isResizing = false;
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-    windowEl.appendChild(resizeHandle);
-
-    // Left side resize (horizontal)
-    const resizeLeft = document.createElement('div');
-    resizeLeft.className = 'resize-left';
-    resizeLeft.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        let isResizing = true;
-        const startX = e.clientX;
-        const currentLeft = parseFloat(windowEl.style.left) || 0;
-        const startWidth = windowEl.offsetWidth;
-
-        // Cache container dimensions for resize operations
-        const containerRect = windowContainer.getBoundingClientRect();
-
-        setActiveWindow(windowEl.windowObj || newWindow);
-
-        // Use requestAnimationFrame for smooth resizing
-        let resizeAnimationId = null;
-
-        const onMouseMove = (e) => {
-            if (isResizing) {
-                if (resizeAnimationId) {
-                    cancelAnimationFrame(resizeAnimationId);
-                }
-
-                resizeAnimationId = requestAnimationFrame(() => {
-                    const deltaX = startX - e.clientX; // Reverse for left side
-                    const isMobile = window.innerWidth <= 768;
-                    const minWidth = isMobile ? 250 : 200;
-                    let newWidth = Math.max(minWidth, startWidth + deltaX);
-                    let newLeft = currentLeft + (startWidth - newWidth);
-
-                    // Use cached container dimensions
-                    newLeft = Math.max(0, Math.min(newLeft, containerRect.width - newWidth));
-                    newWidth = Math.min(newWidth, containerRect.width - newLeft);
-
-                    // Batch style updates
-                    windowEl.style.width = `${newWidth}px`;
-                    windowEl.style.left = `${newLeft}px`;
-                });
-            }
-        };
-
-        const onMouseUp = () => {
-            if (resizeAnimationId) {
-                cancelAnimationFrame(resizeAnimationId);
-            }
-            isResizing = false;
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-    windowEl.appendChild(resizeLeft);
-
-    // Right side resize (horizontal)
-    const resizeRight = document.createElement('div');
-    resizeRight.className = 'resize-right';
-    resizeRight.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        let isResizing = true;
-        const startX = e.clientX;
-        const currentLeft = parseFloat(windowEl.style.left) || 0;
-        const startWidth = windowEl.offsetWidth;
-
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
-
-        setActiveWindow(windowEl.windowObj || newWindow);
-        const onMouseMove = throttle((e) => {
-            if (isResizing) {
-                const deltaX = e.clientX - startX;
-                const isMobile = window.innerWidth <= 768;
-                const minWidth = isMobile ? 250 : 200;
-                let newWidth = Math.max(minWidth, startWidth + deltaX);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newWidth = Math.min(newWidth, containerRect.width - currentLeft);
-                windowEl.style.width = `${newWidth}px`;
-            }
-        }, 16);
-        const onMouseUp = () => {
-            isResizing = false;
-            windowEl.removeChild(shield);
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-    windowEl.appendChild(resizeRight);
-
-    // Top side resize (vertical, below titlebar)
-    const resizeTop = document.createElement('div');
-    resizeTop.className = 'resize-top';
-    resizeTop.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        let isResizing = true;
-        const startY = e.clientY;
-        const currentTop = parseFloat(windowEl.style.top) || 0;
-        const startHeight = windowEl.offsetHeight;
-
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
-
-        setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
-            if (isResizing) {
-                const deltaY = startY - e.clientY; // Reverse for top side
-                const isMobile = window.innerWidth <= 768;
-                const minHeight = isMobile ? 180 : 150;
-                let newHeight = Math.max(minHeight, startHeight + deltaY);
-                let newTop = currentTop + (startHeight - newHeight);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newTop = Math.max(0, Math.min(newTop, containerRect.height - newHeight));
-                newHeight = Math.min(newHeight, containerRect.height - newTop);
-                windowEl.style.height = `${newHeight}px`;
-                windowEl.style.top = `${newTop}px`;
-            }
-        }, 16);
-        const onMouseUp = () => {
-            isResizing = false;
-            windowEl.removeChild(shield);
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-    windowEl.appendChild(resizeTop);
-
-    // Bottom side resize (vertical)
-    const resizeBottom = document.createElement('div');
-    resizeBottom.className = 'resize-bottom';
-    resizeBottom.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        let isResizing = true;
-        const startY = e.clientY;
-        const currentTop = parseFloat(windowEl.style.top) || 0;
-        const startHeight = windowEl.offsetHeight;
-
-        const shield = document.createElement('div');
-        shield.className = 'shield';
-        windowEl.appendChild(shield);
-
-        setActiveWindow(newWindow);
-        const onMouseMove = throttle((e) => {
-            if (isResizing) {
-                const deltaY = e.clientY - startY;
-                const isMobile = window.innerWidth <= 768;
-                const minHeight = isMobile ? 180 : 150;
-                let newHeight = Math.max(minHeight, startHeight + deltaY);
-                const containerRect = windowContainer.getBoundingClientRect();
-                newHeight = Math.min(newHeight, containerRect.height - currentTop);
-                windowEl.style.height = `${newHeight}px`;
-            }
-        }, 16);
-        const onMouseUp = () => {
-            isResizing = false;
-            windowEl.removeChild(shield);
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-        };
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-    windowEl.appendChild(resizeBottom);
-
-    return newWindow;
 }
 
-function renderWindows() {
-    windows.forEach(win => {
-        if (win === activeWindow) {
-            win.el.classList.add('active');
-        } else {
-            win.el.classList.remove('active');
-        }
+function position(win) {
+    if (stacked.matches) return;
+    const [x, y, w, h] = win.bounds ?? initialBounds(win.name);
+    const width = Math.min(container.clientWidth, w);
+    const height = Math.min(container.clientHeight, h);
+    Object.assign(win.el.style, {
+        left: `${clamp(x, 0, container.clientWidth - width)}px`,
+        top: `${clamp(y, 0, container.clientHeight - height)}px`,
+        width: `${width}px`,
+        height: `${height}px`
     });
 }
 
-function closeAll() {
-    windows.forEach(win => win.el.remove());
-    windows.length = 0;
-    activeWindow = null;
+new ResizeObserver(() => windows.forEach(position)).observe(container);
+
+function setMaximized(win, value) {
+    win.maximized = value;
+    win.el.classList.toggle('maximized', value);
+    const button = win.el.querySelector('.maximize');
+    button.title = value ? 'Restore Down' : 'Maximize';
+    button.setAttribute('aria-label', button.title);
 }
 
-function setActiveWindow(win) {
-    if (activeWindow) {
-        activeWindow.el.classList.remove('active');
-    }
+export function setActiveWindow(win) {
+    if (win === activeWindow) return;
+    if (activeWindow) activeWindow.el.classList.remove('active');
     activeWindow = win;
-    if (activeWindow) {
-        activeWindow.el.classList.add('active');
-        activeWindow.el.style.zIndex = ++zIndexCounter;
-        // windowContainer.appendChild(activeWindow.el);
+    if (win) {
+        win.minimized = false;
+        win.el.hidden = false;
+        win.el.classList.add('active');
+        win.el.style.zIndex = ++nextZ;
     }
     renderTaskbar();
 }
 
-
-function minimizeWindow(win) {
-    win.minimized = true;
-    win.el.classList.add('minimized');
-    renderTaskbar();
-}
-
-function maximizeWindow(win) {
-    if (!win.maximized) {
-        win.originalLeft = getComputedStyle(win.el).left;
-        win.originalTop = getComputedStyle(win.el).top;
-        win.originalWidth = getComputedStyle(win.el).width;
-        win.originalHeight = getComputedStyle(win.el).height;
-        win.el.style.left = '0px';
-        win.el.style.top = '0px';
-        win.el.style.width = '100%';
-        win.el.style.height = '100%';
-        win.maximized = true;
-        // Update max button to restore icon if needed, but skipping for simplicity
-    } else {
-        win.el.style.left = win.originalLeft;
-        win.el.style.top = win.originalTop;
-        win.el.style.width = win.originalWidth;
-        win.el.style.height = win.originalHeight;
-        win.maximized = false;
-    }
+export function revealWindow(win) {
     setActiveWindow(win);
+    if (stacked.matches) win.el.scrollIntoView({ block: 'start' });
+}
+
+function activateNext() {
+    const visible = windows.filter(win => !win.minimized);
+    setActiveWindow(visible.sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0] ?? null);
+}
+
+export function minimizeWindow(win) {
+    win.minimized = true;
+    win.el.hidden = true;
+    if (activeWindow === win) activateNext();
+    else renderTaskbar();
 }
 
 function closeWindow(win) {
+    windows.splice(windows.indexOf(win), 1);
+    desktopGroup = desktopGroup.filter(item => item !== win);
     win.el.remove();
-    const index = windows.indexOf(win);
-    if (index > -1) {
-        windows.splice(index, 1);
-    }
-    if (activeWindow === win) {
-        activeWindow = null;
-    }
-    renderTaskbar();
+    if (activeWindow === win) activateNext();
+    else renderTaskbar();
 }
 
-export { createWindow, renderWindows, windows, activeWindow, closeAll, setActiveWindow, minimizeWindow, maximizeWindow, closeWindow };
+export function toggleDesktop() {
+    const visible = windows.filter(win => !win.minimized);
+    if (visible.length) {
+        desktopGroup = visible.sort((a, b) => a.el.style.zIndex - b.el.style.zIndex);
+        desktopGroup.forEach(minimizeWindow);
+    } else {
+        desktopGroup.filter(win => windows.includes(win)).forEach(setActiveWindow);
+        desktopGroup = [];
+    }
+}
+
+export function arrangePortfolio(group) {
+    for (const win of windows) {
+        if (!group.includes(win)) {
+            minimizeWindow(win);
+            continue;
+        }
+        win.bounds = null;
+        setMaximized(win, false);
+        position(win);
+    }
+    setActiveWindow(group[0]);
+    container.scrollTop = 0;
+}
+
+// Pointer capture keeps the drag alive across window and iframe boundaries.
+function makeDraggable(win, handle, edge = '') {
+    handle.addEventListener('pointerdown', event => {
+        if (stacked.matches || win.maximized || event.button !== 0 || event.target.closest('button')) return;
+        const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = win.el;
+        const maxX = container.clientWidth;
+        const maxY = container.clientHeight;
+        handle.setPointerCapture(event.pointerId);
+
+        handle.onpointermove = move => {
+            const dx = move.clientX - event.clientX;
+            const dy = move.clientY - event.clientY;
+            if (!edge) {
+                win.bounds = [clamp(x + dx, 0, maxX - w), clamp(y + dy, 0, maxY - h), w, h];
+            } else {
+                const left = edge.includes('w') ? clamp(x + dx, 0, x + w - 315) : x;
+                const top = edge.includes('n') ? clamp(y + dy, 0, y + h - 155) : y;
+                const right = edge.includes('e') ? clamp(x + w + dx, x + 315, maxX) : x + w;
+                const bottom = edge.includes('s') ? clamp(y + h + dy, y + 155, maxY) : y + h;
+                win.bounds = [left, top, right - left, bottom - top];
+            }
+            position(win);
+        };
+        handle.onlostpointercapture = () => { handle.onpointermove = null; };
+    });
+}
+
+export function createWindow(name, title, content, iconUrl) {
+    const existing = windows.find(win => win.name === name);
+    if (existing) {
+        revealWindow(existing);
+        return existing;
+    }
+
+    const el = document.createElement('section');
+    el.className = 'window';
+    el.dataset.app = name;
+    el.setAttribute('aria-label', title);
+    el.innerHTML = `
+        <header class="title-bar">
+            <img class="window-icon" src="${iconUrl}" alt="">
+            <span class="title-text">${title}</span>
+            <div class="title-buttons">
+                <button class="minimize" aria-label="Minimize" title="Minimize"><img src="Windows XP Icons/Minimize.png" alt=""></button>
+                <button class="maximize" aria-label="Maximize" title="Maximize"><img src="Windows XP Icons/Maximize.png" alt=""></button>
+                <button class="close" aria-label="Close" title="Close"><img src="Windows XP Icons/Exit.png" alt=""></button>
+            </div>
+        </header>
+        <iframe class="content-area" title="${title}" src="${content}"></iframe>`;
+    const frame = el.querySelector('iframe');
+    const win = { name, title, iconUrl, el, frame, minimized: false, maximized: false };
+    const activate = () => {
+        closeStartMenu();
+        setActiveWindow(win);
+    };
+    el.addEventListener('pointerdown', activate);
+    frame.addEventListener('load', () => {
+        frame.contentDocument?.addEventListener('pointerdown', activate, true);
+        frame.contentDocument?.addEventListener('focusin', activate);
+    });
+
+    const bar = el.querySelector('.title-bar');
+    const maximize = () => {
+        setMaximized(win, !win.maximized);
+        revealWindow(win);
+    };
+    bar.querySelector('.minimize').onclick = () => minimizeWindow(win);
+    bar.querySelector('.maximize').onclick = maximize;
+    bar.querySelector('.close').onclick = () => closeWindow(win);
+    bar.ondblclick = event => {
+        if (!event.target.closest('button')) maximize();
+    };
+    makeDraggable(win, bar);
+    for (const edge of ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se']) {
+        const handle = document.createElement('div');
+        handle.className = `resize ${edge}`;
+        makeDraggable(win, handle, edge);
+        el.append(handle);
+    }
+
+    windows.push(win);
+    container.append(el);
+    position(win);
+    revealWindow(win);
+    return win;
+}
